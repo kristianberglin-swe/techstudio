@@ -70,11 +70,12 @@ button,select{padding:8px 12px}#dock{position:sticky;top:0;background:#11141cf7;
 .hideTips .explanation{display:none!important}.explainBar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}#fx{padding:16px;gap:12px;align-items:stretch;grid-template-columns:repeat(5,minmax(0,1fr))}#fx label{padding:13px;border:1px solid #373f50;background:#181c26;border-radius:10px;align-content:start;grid-template-columns:1fr auto;font-weight:bold}#fx label:focus-within{border-color:#bafa42}#fx .explanation,#dropFX .explanation,.explanation{font:normal 13px/1.4 Arial;letter-spacing:normal;color:#c4ccda}#fx .explanation{grid-column:1/-1}#dropFX{grid-template-columns:repeat(4,1fr)}#dropFX label{align-content:start}#power small{max-width:320px}.tipSwitch{font-size:12px;padding:7px 10px}
 @media(max-width:1050px){#fx{grid-template-columns:repeat(3,minmax(0,1fr))}#dropFX{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){#fx{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:7px}#fx label{padding:9px;font-size:13px}#fx .explanation,#dropFX .explanation{font-size:12px}#dropFX label{padding:7px;column-gap:5px;font-size:13px}}@media(max-width:365px){#fx,#dropFX{grid-template-columns:1fr}}
 #sampleBank{width:100%;border-top:1px solid #444959;padding-top:12px}#sampleBank summary{cursor:pointer;color:#beff55;font-weight:bold}#sampleBank p{color:#b4bfd2}#sampleActions,.sampleRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;background:#111720;border-radius:10px}#editor #sampleTitle{background:#242c38;border:1px solid #555e72;border-radius:7px;padding:9px;color:white;width:190px;flex:1;cursor:text;min-width:145px}.sampleRow strong{font:600 14px Arial;letter-spacing:0;flex:1;min-width:170px;overflow-wrap:anywhere}#clipMsg{color:#c1d0dd}#sampleRows{max-height:300px;overflow:auto}
+#bankTabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}#bankTabs button{padding:7px 12px}#bankTabs [aria-pressed=true]{background:#c0fa55;color:#17220b}#soundHint{font:12px Arial;letter-spacing:0}#grid .extraName{display:flex;align-items:center;gap:3px}#grid .extraName button{font-size:12px}#grid .extraName .track:before{display:none}#grid button.hear{padding:0 6px;height:25px;color:var(--c)}@media(max-width:800px){#grid .extraName{position:sticky;left:0;z-index:3;background:#1c202b}#grid .extraName .track{font-size:11px}}
 </style>
 <header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button id=guideStart>▷ Starta guide</button><button onclick="projects()">Projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
 <div id=dock><nav id=tabs aria-label="Studio"><button data-view="beat">Beat</button><button data-view="song">Låt</button><button data-view="fx">Effekter</button><button data-view="sample">Sampler</button><button data-view="drop">Drop Builder</button></nav>
 <section id=transport><button class=green id=play onclick="toggle()">▶ Spela</button><button onclick="hush();stopBeat()" aria-label=Stopp style="font-size:22px">■</button><label><input id=tempo type=number min=80 max=190 value=125 onchange="this.value=P.bpm=Math.max(80,Math.min(190,+this.value));stopBeat();redraw()"><b>BPM</b></label><canvas width=600 height=90></canvas><label><b>MASTER</b><input type=range id=vol oninput="P.vol=+this.value"></label></section>
-</div><section id=power data-pane="beat"><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label><small class="explanation">Mer Brutality ger en hårdare kick, tyngre bas och mer distorsion.</small></section><section id=sampler data-pane="sample"><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><small id=notice>Endast på din enhet</small>
+</div><section id=power data-pane="beat"><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option><option>Sub Hammer</option><option>Steel Punch</option><option>Earthquake</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label><small class="explanation">Mer Brutality ger en hårdare kick, tyngre bas och mer distorsion.</small></section><section id=sampler data-pane="sample"><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><small id=notice>Endast på din enhet</small>
 <div id=editor hidden>
 <div style="padding:14px;background:#11151e;border:1px solid #444d61;border-radius:12px;margin-bottom:16px">
 <div class=bar><b style="color:#bdff45">STEM SEPARATION · AI</b><select id=scopeAI aria-label="Område"><option>Markering</option><option>Hela låten</option></select><button class=green id=goAI onclick="separateAI()">Separera i fyra spår</button><button id=abortAI hidden onclick="parts=[];endWorker('Avbruten')">Avbryt</button></div>
@@ -90,8 +91,8 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <div id=sampleActions><input id=sampleTitle maxlength=45 placeholder="Namn på klippet" aria-label="Namn på klippet"><button class=green onclick="sendSample(true)">＋ Lägg direkt på tidslinjen</button><button onclick="sendSample(false)">Spara som eget beat</button><button onclick="archiveSample()">Spara i bibliotek</button></div><span aria-live=polite id=clipMsg>Välj 1 eller 2 takter för en jämn loop. Max 8 sekunder per klipp.</span></div>
 <details id=sampleBank><summary>Mitt samplebibliotek (<span id=sampleCount>0</span>)</summary>
 <p>Klipp sparas i den här webbläsaren och kan användas i flera låtar. Projektfiler innehåller de klipp som ingår i dina beats.</p><output id=sampleStatus></output><div id=sampleRows></div></details></section>
-<main data-pane="beat"><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
-<div id=scroll><div id=grid></div></div></main><div id=dropPanel data-pane="drop">
+<main data-pane="beat"><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option><option>Sub Attack</option><option>Rave Pressure</option><option>Earthquake</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
+<div id=bankTabs><button id=baseBank onclick="choosePage(false)">Trummor & synth</button><button id=extraBank onclick="choosePage(true)">Bas & sirener</button><small id=soundHint></small></div><div id=scroll><div id=grid></div></div></main><div id=dropPanel data-pane="drop">
 <div class=bar><h2>⚡ Drop Builder</h2><i></i><output id=dropTime></output><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>
 <div class=bar>
 <label>Beat <select id=dropSource><option value="-1">Aktuellt beat</option></select></label>
@@ -139,6 +140,39 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <div class=bar><output aria-live=polite id=feedback></output><i></i><button id=prevLesson onclick="lesson(lessonIndex-1)">← Bakåt</button><button class=green id=nextLesson onclick="lesson(lessonIndex+1)">Nästa →</button></div>
 </aside>
 <script>
+const extraNames=['Subbas 808','Reese-bas','Floor tom','Ståltrumma','Siren','Ravehorn','Laser','Larm','Svep','Explosion']
+const extraVolumes=[68,47,63,46,34,32,38,28,40,52]
+const extraBeats=[
+['26ae','','7f','3b','0','','e','','',''],
+['26ae','37bf','69f','257ad','','0','7f','','c',''],
+['26ae','','37bf','5ad','','','','08','8','0']]
+let extraPage=false,audition
+function fillTracks(p){
+while(p.a.length<20){p.v.push(extraVolumes[p.a.length-10]??65);p.a.push(Array(Math.max(32,p.n)).fill(false))}
+}
+function choosePage(flag){extraPage=flag;draw()}
+function extraSound(i,a,bpm,n){
+let s=Math.sin,e=Math.exp,u=a*6.283185307,beat=60/bpm,q=a/beat,y=0
+switch(i){
+case 10:y=.96*Math.tanh(1.35*s(43.65*u+3.1*(1-e(-60*a)))+.2*s(87.3*u))*e(-4.8*a);break
+case 11:y=.68*Math.tanh(s(49*u)+.68*s(49.95*u)+.3*s(98*u+1.6*s(2*u)))*e(-4*a);break
+case 12:y=(.95*s(74*u+5*(1-e(-42*a)))+.26*s(149*u)+.15*n*e(-85*a))*e(-10*a);break
+case 13:y=(.56*s(142*u+2.7*s(229*u)*e(-8*a))+.35*s(85*u)+.27*n*e(-48*a))*e(-8*a);break
+case 14:{let ph=u*660-195*beat*(1-Math.cos(6.283185307*q));y=(.56*s(ph)+.12*s(ph*3))*e(-.8*q);break}
+case 15:{let ph=238*u+6*(1-e(-24*a))+.1*s(u*6);y=.7*Math.tanh(s(ph)+.58*s(ph*2)+.32*s(1.012*ph)+.23*s(ph*4))*e(-1.6*q);break}
+case 16:y=.63*s(u*105+940*(1-e(-16*a)))*e(-8*a);break
+case 17:y=.6*s(u*(Math.floor(q*2)%2?830:620))*Math.pow(s(Math.PI*q*2),2)*e(-.7*q);break
+case 18:y=(n*.48+.26*s(u*(90+240*q)))*Math.min(1,q)*e(-9*Math.max(0,q-1));break
+case 19:y=.78*s(40*u+12*(1-e(-22*a)))*e(-3.9*a)+.8*n*e(-6.4*a);break}
+return y*Math.min(1,a*480,Math.max(0,(2-a)*20))
+}
+async function hearExtra(i){
+if(audition)audition.stop()
+listenCtx??=new AudioContext();await listenCtx.resume()
+let rate=listenCtx.sampleRate,b=listenCtx.createBuffer(1,2*rate,rate),out=b.getChannelData(0)
+for(let k=0;k<out.length;k++)out[k]=extraSound(i,k/rate,P.bpm,Math.random()*2-1)*P.v[i]*P.vol/10000
+audition=listenCtx.createBufferSource();audition.buffer=b;audition.connect(listenCtx.destination);audition.start()
+}
 const names=['Kick','Rumble','Clap','Hi-hat','Open hat','Perc','Acid bass','Synth'],colors=['bbfc45','79eba3','40dfdc','5abaff','888aff','bc86ff','ff78b7','ff9659','ffe46e','64ffe1'],presets=[
 ['048c','26ae','4c','23579abdef','26ae','7df','1369be','0a'],
 ['048c','26ae','4c','13579bdf','26ae','39f','0235678abcef','5d'],
@@ -149,9 +183,14 @@ const names=['Kick','Rumble','Clap','Hi-hat','Open hat','Perc','Acid bass','Synt
 ['048c','1235679abdef','246ace','0123456789abcdef','26ae','13579bdf','367bdef','0e'],
 ['048c','26ae','4c','123579abdf','26ae','37f','01346789bcde','269e'],
 ['048cef','26a','4c','13579bdf','26ae','37bf','1369b','08']]
-const settings=[[0,21],[2,43],[2,75],[0,8],[5,46],[1,67],[4,83],[2,56],[3,91]]
+presets.push(['048c','26ae','4c','23579bdf','26ae','7d','',''],['048c','6e','4c','13579bdf','26ae','39d','','0a'],['048c','26ae','4c','23579abdf','26ae','3b','7f',''])
+const settings=[[0,21],[2,43],[2,75],[0,8],[5,46],[1,67],[4,83],[2,56],[3,91],[6,42],[7,53],[8,60]]
 let mode='',P,old,bank=0,ctx,node,run=false,E,shown=-1
-function preset(k){if(P){stopBeat();active=-1;beatTitle.value='';redraw()}old=P;P={k,bpm:old?.bpm??125,kick:settings[k][0],raw:settings[k][1],n:16,vol:old?.vol??70,fx:[k===4?62:91,14,k===7?32:12,k===2?65:20,0,k===5?50:16,k===5?29:0,28,21,65],v:[92,58,65,47,50,48,54,39],mute:[],a:presets[k].map(s=>Array.from({length:32},(_,j)=>s.includes((j%16).toString(16))))};if(old?.parts){P.parts=old.parts;P.a.push(...old.a.slice(8).map(a=>a.slice(0,32)));P.v.push(...old.v.slice(8));P.mute=old.mute.map((x,i)=>i>=8&&x)}refresh()}
+function preset(k){if(P){stopBeat();active=-1;beatTitle.value='';redraw()}old=P;P={k,bpm:old?.bpm??125,kick:settings[k][0],raw:settings[k][1],n:16,vol:old?.vol??70,fx:[k===4?62:91,14,k===7?32:12,k===2?65:20,0,k===5?50:16,k===5?29:0,28,21,65],v:[92,58,65,47,50,48,54,39],mute:[],a:presets[k].map(s=>Array.from({length:32},(_,j)=>s.includes((j%16).toString(16))))};if(old?.parts){P.parts=old.parts;P.a.push(...old.a.slice(8,10).map(a=>a.slice(0,32)));P.v.push(...old.v.slice(8,10));P.mute=old.mute.map((x,i)=>i>=8&&i<10&&x)}
+fillTracks(P);extraPage=k>=9
+if(extraPage){P.fx=[90,7,9,12,0,9,0,32,14,78];P.v[1]=34;P.v[0]=100
+extraBeats[k-9].forEach((pattern,i)=>{for(let j=0;j<32;j++)P.a[i+10][j]=pattern.includes((j%16).toString(16))})}
+refresh()}
 let hideTips=false
 try{hideTips=localStorage.berraHideTips==='1'}catch{}
 function syncTips(){
@@ -160,13 +199,16 @@ document.querySelectorAll('.tipSwitch').forEach(b=>{b.textContent=hideTips?'Visa
 }
 function switchTips(){hideTips=!hideTips;syncTips();try{localStorage.berraHideTips=hideTips?'1':'0'}catch{}}
 const fxTips=["Dra åt vänster för ett dovare ljud. Dra åt höger för att höra mer av de ljusa tonerna, till exempel hi-haten.", "Ger ljudet rumsklang. Dra upp för att få klappen att hänga kvar som i en stor hall.", "Lägger till ekon i takt med musiken. Dra upp för att höra varje slag upprepas tydligare.", "Gör ljudet råare genom att pressa ihop ljudtopparna. Prova på en tung bastrumma.", "Försenar vartannat steg lite. Dra upp för en mer gungande rytm. Tempot är detsamma.", "Ger extra bett åt de starkaste ljuden. Dra upp för ett hårdare, skrapigare ljud.", "Gör ljudet grövre och mer digitalt. Höga värden ger ett knastrigt tv-spelsljud.", "Förstärker de låga tonerna. Dra upp lite i taget och lyssna på tyngden i basen.", "Ger ett fylligare, lätt förvrängt ljud. Prova när du vill ha en mjukare effekt än Distortion.", "Sänker bas och synth kort när kicken slår. Dra upp för mer pump. Kicken behöver vara på."]
-function refresh(){P.parts??=[];loadClips();while(P.a.length<10){P.a.push(Array(32).fill(false));P.v.push(65)}P.kick??=0;P.raw??=0;while(P.fx.length<10)P.fx.push(0);kickChoice.selectedIndex=P.kick;raw.value=P.raw;amount.value=P.raw+'%';bank=0;tempo.value=P.bpm;if(P.n>32&&!Array.from(len.options).some(o=>+o.value===P.n))len.add(new Option(P.n+' steg',P.n));len.value=P.n;vol.value=P.vol;styleList.selectedIndex=P.k;fx.innerHTML='<div class="explainBar"><h2>Effekter</h2><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>'+['Filter','Reverb','Delay','Distortion','Swing','Overdrive','Bitcrusher','Bass Boost','Saturation','Sidechain'].map((s,i)=>'<label>'+s+'<output>'+P.fx[i]+'%</output><input type=range value='+P.fx[i]+' oninput="P.fx['+i+']=+this.value;this.previousSibling.value=this.value+\'%\'"><small class="explanation">'+fxTips[i]+'</small></label>').join('');syncTips();draw()}
+function refresh(){fillTracks(P);P.parts??=[];loadClips();while(P.a.length<10){P.a.push(Array(32).fill(false));P.v.push(65)}P.kick??=0;P.raw??=0;while(P.fx.length<10)P.fx.push(0);kickChoice.selectedIndex=P.kick;raw.value=P.raw;amount.value=P.raw+'%';bank=0;tempo.value=P.bpm;if(P.n>32&&!Array.from(len.options).some(o=>+o.value===P.n))len.add(new Option(P.n+' steg',P.n));len.value=P.n;vol.value=P.vol;styleList.selectedIndex=P.k;fx.innerHTML='<div class="explainBar"><h2>Effekter</h2><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>'+['Filter','Reverb','Delay','Distortion','Swing','Overdrive','Bitcrusher','Bass Boost','Saturation','Sidechain'].map((s,i)=>'<label>'+s+'<output>'+P.fx[i]+'%</output><input type=range value='+P.fx[i]+' oninput="P.fx['+i+']=+this.value;this.previousSibling.value=this.value+\'%\'"><small class="explanation">'+fxTips[i]+'</small></label>').join('');syncTips();draw()}
 function backup(){old=structuredClone(P)}
 function undoBeat(){if(old){[P,old]=[old,P];refresh()}}
 function lengthSet(n){backup();P.a.forEach(a=>{let base=a.slice(0,P.n);a.length=Math.max(32,n);for(let i=P.n;i<a.length;i++)a[i]=!!base[i%base.length]});P.n=n;bank=0;draw()}
-function change(rand){backup();P.a.forEach((a,i)=>a.forEach((_,j)=>a[j]=!!rand&&(i===0?j%4===0:i===2?j%8===4:Math.random()<[0,.25,0,.62,.22,.16,.36,.1][i])));draw()}
-function draw(){page.hidden=P.n===16;page.textContent=(bank+1)+'–'+(bank+16)+' →';grid.innerHTML='<b>SPÅR</b>'+Array.from({length:16},(_,j)=>'<b style="color:'+(j%4?'#969eb1':'#c3ff54')+'">'+(j+bank+1)+'</b>').join('')+'<b>VOLYM</b>'
-names.concat(["Klipp A","Klipp B"]).forEach((s,i)=>{if(i>=8&&!clips[i-8])return;let c=' style="--c:#'+colors[i]+'" ';grid.innerHTML+='<button '+c+'class="track '+(P.mute[i]?'off':'')+'" onclick="P.mute['+i+']=!P.mute['+i+'];draw()">'+s+'</button>'+P.a[i].slice(bank,bank+16).map((on,j)=>'<button '+c+'aria-label="'+s+' '+(bank+j+1)+'" aria-pressed="'+on+'" class="pad '+(on?'on':'')+'" onclick="backup();this.ariaPressed=P.a['+i+']['+(bank+j)+']=this.classList.toggle(\'on\')"></button>').join('')+'<input '+c+'type=range aria-label="Volym '+s+'" value='+P.v[i]+' oninput="P.v['+i+']=+this.value">'});shown=-1}
+function change(rand){backup();P.a.forEach((a,i)=>a.forEach((_,j)=>a[j]=!!rand&&(i===0?j%4===0:i===2?j%8===4:Math.random()<[0,.25,0,.62,.22,.16,.36,.1,0,0,.18,.09,.13,.09,.025,.02,.05,.02,.025,.02][i])));draw()}
+function draw(){
+baseBank.setAttribute('aria-pressed',!extraPage);extraBank.setAttribute('aria-pressed',extraPage)
+soundHint.textContent=extraPage?'▶ Prova ljudet. Klicka i rutorna för att lägga det i beatet.':'Båda ljudgrupperna spelas samtidigt.'
+page.hidden=P.n===16;page.textContent=(bank+1)+'–'+(bank+16)+' →';grid.innerHTML='<b>SPÅR</b>'+Array.from({length:16},(_,j)=>'<b style="color:'+(j%4?'#969eb1':'#c3ff54')+'">'+(j+bank+1)+'</b>').join('')+'<b>VOLYM</b>'
+names.concat(["Klipp A","Klipp B"],extraNames).forEach((s,i)=>{if((i>=10)!==extraPage||(i>=8&&i<10&&!clips[i-8]))return;let c=' style="--c:#'+colors[i]+'" ';grid.innerHTML+=(extraPage?'<div class="extraName" '+c+'><button class="hear" aria-label="Lyssna på '+s+'" onclick="hearExtra('+i+')">▶</button>':'')+'<button '+c+'class="track '+(P.mute[i]?'off':'')+'" onclick="P.mute['+i+']=!P.mute['+i+'];draw()">'+s+'</button>'+(extraPage?'</div>':'')+P.a[i].slice(bank,bank+16).map((on,j)=>'<button '+c+'aria-label="'+s+' '+(bank+j+1)+'" aria-pressed="'+on+'" class="pad '+(on?'on':'')+'" onclick="backup();this.ariaPressed=P.a['+i+']['+(bank+j)+']=this.classList.toggle(\'on\')"></button>').join('')+'<input '+c+'type=range aria-label="Volym '+s+'" value='+P.v[i]+' oninput="P.v['+i+']=+this.value">'});shown=-1}
 let masterTrack,parts=[],offset=0,worker,priorSelection,partSelection
 function chooseStem(){
 hush()
@@ -280,7 +322,7 @@ function point(e){return zoomStart+e.offsetX/detail.clientWidth*(zoomEnd-zoomSta
 detail.onpointerdown=e=>{anchor=point(e);detail.setPointerCapture(e.pointerId)}
 detail.onpointermove=e=>{if(detail.hasPointerCapture(e.pointerId)){let t=point(e);mark(Math.min(t,anchor),Math.max(t,anchor),false)}}
 detail.onpointerup=e=>{if(Math.abs(point(e)-anchor)<.01)jump(anchor)}
-function hush(){if(preview){preview.stop();preview=null}}
+function hush(){if(audition){audition.stop();audition=null}if(preview){preview.stop();preview=null}}
 async function listen(){hush();listenCtx??=new AudioContext();await listenCtx.resume();preview=listenCtx.createBufferSource();preview.buffer=sourceAudio;preview.loop=repeatClip.checked;preview.loopStart=startAt;preview.loopEnd=endAt;let gain=listenCtx.createGain();gain.gain.value=.65;preview.connect(gain).connect(listenCtx.destination);if(preview.loop)preview.start(0,startAt);else preview.start(0,startAt,endAt-startAt)}
 audioPick.onchange=async()=>{let file=audioPick.files[0];if(!file)return
 hush();audioPick.disabled=true;editor.hidden=true;notice.textContent='Analyserar ljudet lokalt…'
@@ -303,11 +345,11 @@ return {title,seconds:a.length/44100,part:{data:btoa(s),sync:syncClip.checked?Ma
 function assignClip(slot){
 let item=selectedSample();if(!item)return
 backup();P.parts[slot]=item.part;loadClips();if(!P.a[slot+8].some(Boolean))P.a[slot+8][0]=true
-P.mute[slot+8]=false;draw();clipMsg.textContent='Klipp '+(slot?'B':'A')+' är klart. Öppna Beat för att redigera.'}
+P.mute[slot+8]=false;extraPage=false;draw();clipMsg.textContent='Klipp '+(slot?'B':'A')+' är klart. Öppna Beat för att redigera.'}
 function sampleBeat(item){
 let p=structuredClone(P),duration=item.seconds*(item.part.sync||p.bpm)/240
 p.n=Math.min(128,16*Math.max(1,Math.ceil(duration-.001)))
-p.a=Array.from({length:10},()=>Array(Math.max(32,p.n)).fill(false));p.a[8][0]=true
+p.a=Array.from({length:20},()=>Array(Math.max(32,p.n)).fill(false));p.a[8][0]=true
 p.mute=[];p.parts=[item.part];p.fx=[100,0,0,0,0,0,0,0,0,0];p.raw=0;p.v[8]=90
 return p
 }
@@ -362,23 +404,26 @@ sampleRows.append(row)
 }}catch{sampleStatus.textContent='Samplebiblioteket behöver lokal lagring i webbläsaren.'}}
 preset(0)
 function live(){return P}function liveClips(){return clips}function engine(r){
-let t=Array(10).fill(100),ph=Array(8).fill(0),j=-1,left=0,noise=0,lp=0,d=new Float32Array(r),rev=new Float32Array(Math.round(.079*r)),pos=0,f=55,lead=220,seed=723,low=0,held=0,count=0,dc=0,peak=0
+let t=Array(20).fill(100),ph=Array(20).fill(0),j=-1,left=0,noise=0,lp=0,d=new Float32Array(r),rev=new Float32Array(Math.round(.079*r)),pos=0,f=55,lead=220,seed=723,low=0,held=0,count=0,dc=0,peak=0
 return {reset(first=0){j=first-1;left=0;t.fill(100);d.fill(0);rev.fill(0);lp=low=held=count=dc=peak=0;seed=723},get step(){return j},sample(P=live(),clips=liveClips()){
 let dur=r*15/P.bpm
 if(left--<=0){j=(j+1)%P.n;left+=dur*(1+(j%2?-1:1)*P.fx[4]*.003)
-for(let i=0;i<10;i++)if(P.a[i][j]){t[i]=ph[i]=0;if(i===6)f=55*2**([0,0,3,0,7,0,12,3,0,0,7,0,3,0,-2,7][j%16]/12);if(i===7)lead=j%4?329.63:220}}
+for(let i=0;i<P.a.length;i++)if(P.a[i][j]){t[i]=ph[i]=0;if(i===6)f=55*2**([0,0,3,0,7,0,12,3,0,0,7,0,3,0,-2,7][j%16]/12);if(i===7)lead=j%4?329.63:220}}
 let B=P.raw*.01,F=P.fx,K=P.kick,x=0,n=(seed=seed*16807%2147483647)/1073741824-1,h=n-noise;noise=n
 for(let i=0;i<8;i++){let a=t[i];t[i]+=1/r;if(a>1||P.mute[i])continue
 let sin=Math.sin,ex=Math.exp,u=6.283185*a,y=0
 switch(i){
 case 0:{
-let hz=[46,52,49,55,50,42][K],phase=u*hz+(11+5*B)*(1-ex(-175*a)),body=sin(phase),tail=0
+let hz=[46,52,49,55,50,42,44,52,39][K],phase=u*hz+(11+5*B)*(1-ex(-175*a)),body=sin(phase),tail=0
 if(K===1)tail=.52*sin(phase*3.13+sin(phase*7))*ex(-28*a)
 if(K===2)body+=.4*sin(phase*2+.6)
 if(K===3)body=sin(phase+2.7*sin(phase*2)*(1-ex(-29*a))+5*ex(-19*a))
 if(K===4)tail=(.32*h+.4*sin(phase*5))*(.6+.4*sin(u*P.bpm/15))*ex(-8*a)
 if(K===5)tail=.62*sin(u*42+.8*sin(u*84))*(1-ex(-22*a))*ex(-4*a)
-y=Math.tanh(body*([1.45,3,6,5,4,2][K]+B*3))*ex(-[9,11,8,6,10,8][K]*a)+tail+(.15+B*.33)*n*ex(-460*a)
+if(K===6){body=sin(44*u+10*(1-ex(-105*a)));tail=.38*sin(88*u)*ex(-9*a)}
+if(K===7)tail=(.62*sin(161*u+3*sin(236*u))+.4*n)*ex(-51*a)+.32*sin(52*u)*ex(-7*a)
+if(K===8){body=sin(39*u+16*(1-ex(-68*a)));tail=.4*sin(78*u+.5*sin(u*4))*ex(-5*a)}
+y=Math.tanh(body*([1.45,3,6,5,4,2,2.1,3.8,1.9][K]+B*3))*ex(-[9,11,8,6,10,8,5.9,8.5,5.3][K]*a)+tail+(.15+B*.33)*n*ex(-460*a)
 break}
 case 1:y=.68*sin(u*49+.7*sin(u*98))*ex(-7*a)*(1-ex(-50*a));break
 case 2:y=.42*h*(ex(-27*a)+.56*ex(-160*(a%.011))*ex(-28*a));break
@@ -393,6 +438,10 @@ for(let z=0;z<2;z++){
 let clip=clips[z],i=8+z,a=t[i];t[i]+=1/r;if(!clip||P.mute[i])continue
 let offset=a*44100*(clip.sync?P.bpm/clip.sync:1),index=Math.floor(offset),w=clip.a
 if(index<w.length-1)x+=(w[index]+(w[index+1]-w[index])*(offset-index))/32768*P.v[i]/100*Math.min(1,offset/44,(w.length-offset)/150)}
+for(let i=10;i<P.a.length;i++){
+let a=t[i];if(a>=2)continue;t[i]+=1/r;if(P.mute[i])continue
+let duck=i<12&&!P.mute[0]?1-F[9]*.01*P.v[0]/100*Math.exp(-17*t[0]):1
+x+=extraSound(i,a,P.bpm,n)*P.v[i]*.01*duck}
 let m=pos%r,q=pos%rev.length,z=d[(m+r-Math.round(dur*3))%r],w=rev[q];d[m]=x+.39*z;rev[q]=.5*x+.68*w;pos++
 x+=z*P.fx[2]*.006+w*P.fx[1]*.009;lp+=(x-lp)*(.016+.98*(P.fx[0]/100)**2);low+=(lp-low)*(790/r)
 let v=lp+low*(F[7]*.012+B*.65),drive=F[5]*.01
@@ -575,7 +624,7 @@ el.innerHTML='<span></span><div class="pattern"></div><div class="handle" title=
 el.children[2].style.width=Math.min(14,Math.max(3,px*barsOf(r)*.33))+'px'
 el.firstChild.textContent=b.title+' ×'+r.count;el.title=b.title+' · takt '+(r.start+1)+' · '+r.count+' loopar'
 if(!patterns.has(p)){let marks=''
-for(let k=0;k<p.n;k++)p.a.forEach((a,j)=>{if(a[k]&&!p.mute[j])marks+='<rect x="'+k*6+'" y="'+j*3.5+'" width="5" height="2.8"/>'})
+for(let k=0;k<p.n;k++)p.a.forEach((a,j)=>{if(a[k]&&!p.mute[j])marks+='<rect x="'+k*6+'" y="'+j*35/p.a.length+'" width="5" height="1.6"/>'})
 patterns.set(p,'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+p.n*6+'" height="36" preserveAspectRatio="none" viewBox="0 0 '+p.n*6+' 36"><g fill="#152332">'+marks+'</g><path stroke="#152332" d="M0 0V36"/></svg>')+'")')}
 el.children[1].style.backgroundImage=patterns.get(p);el.children[1].style.backgroundSize=px*p.n/16+'px 36px'
 if(r.drop){let stripe=document.createElement('span');stripe.className='buildStripe';stripe.style.width=r.drop.bars*px+'px';stripe.textContent='⚡ '+r.drop.bars+' takter · '+b.title;el.append(stripe);el.firstChild.style.paddingLeft=(r.drop.bars*px+6)+'px';el.title='Drop vid takt '+(r.start+r.drop.bars+1)+' · '+el.title}
@@ -609,17 +658,17 @@ historyLine=[]}
 beats[active]={title,p:structuredClone(P)};beatTitle.value=title;redraw(true)
 }
 function copyBeat(){beatTitle.value=(beatTitle.value.trim()||beats[active].title)+' kopia';saveBeat(false)}
-function openBeat(id){showView('beat');stopBeat();old=P;let bpm=P.bpm,vol=P.vol;active=id;beatTitle.value=beats[id].title;P={...structuredClone(beats[id].p),bpm,vol};refresh();redraw();stateText.textContent='Redigerar '+beats[id].title}
+function openBeat(id){extraPage=false;showView('beat');stopBeat();old=P;let bpm=P.bpm,vol=P.vol;active=id;beatTitle.value=beats[id].title;P={...structuredClone(beats[id].p),bpm,vol};refresh();redraw();stateText.textContent='Redigerar '+beats[id].title}
 function downloadProject(){
 let link=document.createElement('a');link.download='DJ-Berra-projekt.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(workspace())],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
-function validBeat(p){return p&&Number.isInteger(p.n)&&p.n%16===0&&p.n>=16&&p.n<=128&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&[p.v,p.fx,p.a].every(a=>Array.isArray(a)&&a.length===10)&&p.a.every(a=>Array.isArray(a)&&a.length===Math.max(32,p.n)&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<6&&Number.isInteger(p.k)&&p.k>=0&&p.k<9&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&atob(c.data).length%2===0&&Number.isFinite(c.sync)))}
+function validBeat(p){return p&&Number.isInteger(p.n)&&p.n%16===0&&p.n>=16&&p.n<=128&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&Array.isArray(p.fx)&&p.fx.length===10&&[p.v,p.a].every(a=>Array.isArray(a)&&[10,20].includes(a.length))&&p.v.length===p.a.length&&p.a.every(a=>Array.isArray(a)&&a.length===Math.max(32,p.n)&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<9&&Number.isInteger(p.k)&&p.k>=0&&p.k<12&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&atob(c.data).length%2===0&&Number.isFinite(c.sync)))}
 function restore(w){
 if(!Array.isArray(w.beats)||!w.beats.every(b=>typeof b.title==='string'&&validBeat(b.p))||!Array.isArray(w.line)||!w.line.every(r=>Number.isInteger(r.id)&&w.beats[r.id]&&Number.isInteger(r.count)&&r.count>0&&r.count<=128&&(!r.drop||([4,8,16].includes(r.drop.bars)&&Number.isInteger(r.drop.mask)&&r.drop.mask>=0&&r.drop.mask<256&&Number.isFinite(r.drop.level)&&r.drop.level>=0&&r.drop.level<=100)))||!validBeat(w.editor))throw Error()
 stopBeat();selected=-1;historyLine=[];beats=w.beats;line=w.line;active=Number.isInteger(w.active)&&beats[w.active]?w.active:-1;beatTitle.value=beats[active]?.title||'';P=w.editor;old=null;refresh();redraw(true)}
 projectPick.onchange=async()=>{try{let w=JSON.parse(await projectPick.files[0].text());if(w.version!==1)throw Error();if(confirm('Öppna projektet och ersätta aktuella beats och tidslinjen?'))restore(w)}catch{alert('Ogiltig projektfil.')}finally{projectPick.value=''}}
 function arrangement(rate,id,from=0,demo=null){
 let bpm=P.bpm,unit=240*rate/bpm,rows=demo?[demo.row]:id===undefined?line:[{id,count:1,start:0,track:0,gain:100}],cache=new Map()
-let plan=rows.map(row=>{let b=demo?.b||beats[row.id];if(!cache.has(b))cache.set(b,decodeParts(b.p));let intro=row.drop?{...b.p,bpm,mute:Array.from({length:10},(_,i)=>[0,1,6].includes(i)||b.p.mute[i])}:null
+let plan=rows.map(row=>{let b=demo?.b||beats[row.id];if(!cache.has(b))cache.set(b,decodeParts(b.p));let intro=row.drop?{...b.p,bpm,mute:Array.from({length:20},(_,i)=>[0,1,6,10,11].includes(i)||b.p.mute[i])}:null
 return {intro,process:row.drop?buildFX(rate,unit,row.drop):null,hit:Math.round((row.start+(row.drop?.bars||0))*unit),p:{...b.p,bpm},title:b.title,clips:cache.get(b),start:Math.round(row.start*unit),end:Math.round((row.start+barsOf(row,b))*unit),track:row.track,gain:row.gain/100,up:Math.max(48,(row.fadeIn||0)*unit),down:Math.max(128,(row.fadeOut||0)*unit)}}).sort((a,b)=>a.start-b.start)
 let length=plan.reduce((m,b)=>Math.max(m,b.end),0),pos=Math.round(from*unit),cursor=0,voices=Array.from({length:Math.max(...plan.map(b=>b.track))+1},()=>engine(rate)),playing=[]
 return {length,get done(){return pos>=length},get bar(){return pos/unit},get step(){return -1},get label(){return (playing.map(b=>b.title).join(' + ')||'Paus')+' · '+clock(pos/rate)+' / '+clock(length/rate)},sample(level=P.vol){
@@ -653,6 +702,7 @@ const lessons=[
 ['Exportera ljud','#songWav','Hela låten WAV sparar tidslinjen som en ljudfil. Beat WAV högst upp upprepar bara rytmen i editorn så många takter du väljer. Behåll även projektfilen för att kunna ändra låten senare.','export'],
 ['Tempo och grundbeats','#tempo','BPM betyder slag per minut. Startvärdet är 125. Testa 130 och ändra tillbaka. Tempot gäller hela låten. Grundbeat väljer en färdig rytm och ljudinställningar. Spara egna ändringar före stilbyte.','tempo'],
 ['Fler steg och variation','#len','Välj 32 steg. Första takten kopieras till nästa. Växla mellan 1–16 och 17–32 och ändra slutet på andra takten. Slumpa skapar en ny rytm. Rensa tömmer rutorna.','length'],
+['Bas och sirener','#bankTabs','Klicka på Bas & sirener. Prova ljuden med ▶. Lägg Subbas 808 på steg 3, 7, 11 och 15. Lägg en siren på steg 1. Klicka på ett ljudnamn för att tysta raden.','sounds'],
 ['Ge kicken mer tryck','#power','Prova Industrial Kick och dra långsamt upp Brutality. Du hör mer bas och distorsion. Prova sedan Deep Kick på samma volym för att höra skillnaden.','power'],
 ['Förstå effekterna','#fx','Prova att dra ned Filter och sedan upp igen. Jämför en effekt i taget. Öppna förklaringarna här för att se vad alla tio reglage gör.','effect','Filter dämpar ljusa ljud när du drar ned det. Reverb ger rumsklang. Delay skapar ekon. Distortion gör ljudet råare. Swing förskjuter vartannat steg. Overdrive ger hårdare klippning. Bitcrusher ger ett digitalt knaster. Bass Boost förstärker basen. Saturation ger fler övertoner. Sidechain sänker bas och synth tillfälligt när kicken slår.'],
 ['Importera en låt','#sampler','Klicka på Importera MP3 / WAV och välj en egen låt. Ljudet läses på din enhet. Uppskattat BPM gäller den importerade låten och kan korrigeras manuellt.','import'],
@@ -695,7 +745,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 function check(e){
 if(guideBox.hidden||passed||guideBox.contains(e.target))return
 let el=e.target,txt=el.textContent||'',action=lessons[lessonIndex][3],ok=false
-if(e.type==='click')ok=({drop:el===tryDrop,play:el===play,pad:el.matches('.pad'),mute:el.matches('.track'),save:txt.includes('Spara som nytt beat')&&el.matches('button'),dup:el===duplicate,update:el===updateBeat,add:el.matches('button')&&txt.includes('Till låten')&&line.length>=2,song:el===songPlay,file:txt==='↓ Spara projektfil',export:el===songWav,listen:txt==='▶ Lyssna'&&editor.contains(el),clip:(txt.startsWith('Till klipp')||sampleActions.contains(el))&&endAt-startAt<=8,ai:el===goAI})[action]
+if(e.type==='click')ok=({sounds:el===extraBank,drop:el===tryDrop,play:el===play,pad:el.matches('.pad'),mute:el.matches('.track'),save:txt.includes('Spara som nytt beat')&&el.matches('button'),dup:el===duplicate,update:el===updateBeat,add:el.matches('button')&&txt.includes('Till låten')&&line.length>=2,song:el===songPlay,file:txt==='↓ Spara projektfil',export:el===songWav,listen:txt==='▶ Lyssna'&&editor.contains(el),clip:(txt.startsWith('Till klipp')||sampleActions.contains(el))&&endAt-startAt<=8,ai:el===goAI})[action]
 if(e.type==='input'||e.type==='change')ok=({fade:el===fadeUp||el===fadeDown,repeat:el===loops,tempo:el===tempo,length:el===len,power:power.contains(el),effect:fx.contains(el),import:el===audioPick,stem:el===stemList})[action]
 if(e.type==='drop')ok=action==='add'&&line.length>=2
 if(ok){passed=true;feedback.textContent='✓ Provat! Gå vidare när du vill.'}
