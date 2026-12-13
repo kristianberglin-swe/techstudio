@@ -7,9 +7,26 @@
 #arr{display:block}#arr .bar{margin:10px 0}#shelf,#timeline{display:flex;gap:12px;overflow:auto;padding:12px 0 20px;color:#c3cada}#timeline{background:#10131a;border:1px dashed #49505d;border-radius:10px;padding:14px;margin:14px 0}.tile{flex:none;padding:12px;border:1px solid #444c5a;border-top:4px solid var(--tone);background:#212631;border-radius:10px;cursor:grab}.tile>div{color:var(--tone);font-weight:bold;max-width:320px;overflow-wrap:anywhere}.tile button{padding:7px 10px;margin:10px 4px 0 0}.tile.selected{border-color:var(--tone)}.tile.current{background:#394632;box-shadow:0 0 0 2px #bcfa49}#arr input:not([hidden]){background:#11151e;color:white;border:1px solid #505969;border-radius:7px;padding:9px;width:65px}#arr #beatTitle{width:205px}button:disabled{opacity:.45;cursor:default}#stateText{color:#bcfa49}
 
 #guideStart{color:#c3ff54;border-color:#78964a}#guideBox{position:fixed;z-index:10;bottom:12px;left:50%;transform:translateX(-50%);width:min(720px,96vw);max-height:46dvh;overflow:auto;background:#181e29;border:1px solid #809957;padding:14px 20px;box-shadow:0 10px 40px #000b;border-radius:16px}#guideBox .bar{margin:0;gap:6px}#guideBox p{line-height:1.55;margin:9px 0;font-size:15px}#guideBox summary{cursor:pointer;color:#beff51;margin-bottom:10px}#guideBox select{max-width:calc(100% - 95px);font-size:15px}#guideBox progress{accent-color:#c3ff54;width:100%;height:6px}.guided{outline:2px solid #c3ff54!important;outline-offset:4px;box-shadow:0 0 18px #bbff4536!important}.learning{padding-bottom:var(--guideHeight,270px)}@media(max-width:600px){#guideBox{padding:10px}#guideBox p{font-size:13px}#feedback{font-size:11px}#guideBox button{padding:8px}#guideBox select{font-size:13px}}
+#timeline{display:block;position:relative;padding:0;border:1px solid #424856;overflow:auto;overscroll-behavior-x:contain;scroll-behavior:auto}
+#board{height:328px;position:relative;user-select:none;background:#10141c;--bar:85px}
+#board .lane,#ruler{position:absolute;left:0;right:0;height:72px;border-bottom:1px solid #343943;background:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px var(--bar));background-position:66px 0}
+#board .lane:nth-child(even){background-color:#191e28}
+#board .lane b,#ruler b{display:flex;align-items:center;justify-content:center;position:sticky;left:0;width:66px;height:100%;background:#272e3c;z-index:4;font-size:10px;letter-spacing:1px}
+#ruler{height:40px;cursor:crosshair;font:11px monospace}
+#ruler span{position:absolute;top:5px;padding-left:4px;line-height:15px;white-space:nowrap;color:#cbd2e1}
+#board .region{position:absolute;top:4px;height:63px;background:var(--tone);color:#101624;border-radius:5px;cursor:grab;box-shadow:inset 0 1px #ffffff66;touch-action:none;overflow:hidden;font:bold 12px Arial;z-index:1}
+#board .chosen{outline:2px solid white;outline-offset:1px;z-index:2}
+.region span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 13px 4px 6px}
+.region .pattern{height:36px;background-repeat:repeat-x;opacity:.73}
+.region .handle{position:absolute;right:0;top:0;width:12px;height:100%;display:grid;place-items:center;cursor:ew-resize;background:#0002}
+#headLine{position:absolute;top:0;height:100%;width:2px;background:#ff584d;pointer-events:none;z-index:3;box-shadow:0 0 5px #f54b47}
+#headLine:before{content:'';position:absolute;left:-5px;border:6px solid transparent;border-top:10px solid #ff584d}
+#inspector strong{font:700 14px Arial;letter-spacing:0;color:#bdff45;overflow-wrap:anywhere}
+#board .ghost{opacity:.55;pointer-events:none;outline:2px dashed white;z-index:3}
+#board .blocked{background:#ff6559!important}#lineInfo{color:#d8dfeb}#inspector label{font-size:12px;gap:5px}
 </style>
 <header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button id=guideStart>▷ Starta guide</button><button onclick="projects()">Mina projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
-<section><button class=green id=play onclick="toggle()">▶ Spela</button><button onclick="stopBeat()" aria-label=Stopp style="font-size:22px">■</button><label><input id=tempo type=number min=80 max=190 value=125 onchange="this.value=P.bpm=Math.max(80,Math.min(190,+this.value));redraw()"><b>BPM</b></label><canvas width=600 height=90></canvas><label><b>MASTER</b><input type=range id=vol oninput="P.vol=+this.value"></label></section>
+<section><button class=green id=play onclick="toggle()">▶ Spela</button><button onclick="stopBeat()" aria-label=Stopp style="font-size:22px">■</button><label><input id=tempo type=number min=80 max=190 value=125 onchange="this.value=P.bpm=Math.max(80,Math.min(190,+this.value));stopBeat();redraw()"><b>BPM</b></label><canvas width=600 height=90></canvas><label><b>MASTER</b><input type=range id=vol oninput="P.vol=+this.value"></label></section>
 <section id=power><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label></section><section id=sampler><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><small id=notice>Endast på din enhet</small>
 <div id=editor hidden>
 <div style="padding:14px;background:#11151e;border:1px solid #444d61;border-radius:12px;margin-bottom:16px">
@@ -29,8 +46,16 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <div class=bar><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button></div>
 <div id=shelf></div>
 <div class=bar><h2>Låtbyggare</h2><b id=totalTime></b><i></i><button class=green id=songPlay onclick="playSong()">▶ Spela hela låten</button><button onclick="stopBeat()">■ Stopp</button><button id=songWav onclick="wav(true)">↓ Hela låten WAV</button></div>
-<div id=timeline></div><div class=bar><output id=positionText></output><i></i><button onclick="downloadProject()">↓ Spara projektfil</button><label class=pick>↑ Öppna projektfil<input hidden id=projectPick type=file accept=".json"></label></div>
-<footer>Varje repetition är 1 takt vid 16 steg och 2 takter vid 32 steg. Dra delarna eller använd pilarna. Alla delar följer tempot ovan.</footer>
+<div class=bar id=toolsLine><button onclick="scaleLine(.7)">−</button><button onclick="scaleLine(1.45)">＋</button><button onclick="scaleLine(0)">Visa hela låten</button><button onclick="undoLine()" id=backLine>↶ Ångra</button><output id=lineInfo></output></div>
+<div id=timeline><div id=board></div></div>
+<div id=inspector class=bar><strong id=clipLabel>Välj ett klipp</strong>
+<label>Spår <input type=number min=1 max=4 id=trackNum></label>
+<label>Starttakt <input type=number min=1 max=4097 id=barNum></label>
+<label>Loopar totalt <input type=number min=1 max=128 id=loops></label>
+<label>Volym <input type=range id=clipVol></label>
+<button id=cloneClip>Kopiera</button><button id=delClip>Ta bort</button></div>
+<div class=bar><output id=positionText></output><i></i><button onclick="downloadProject()">↓ Spara projektfil</button><label class=pick>↑ Öppna projektfil<input hidden id=projectPick type=file accept=".json"></label></div>
+<footer>Varje repetition är 1 takt vid 16 steg och 2 takter vid 32 steg. Dra klipp mellan spår. Dra i högerkanten för fler loopar. Klipp på olika spår hörs samtidigt. Alla delar följer tempot ovan.</footer>
 </section>
 
 <section id=fx></section>
@@ -195,7 +220,7 @@ P.mute[slot+8]=false;draw();clipMsg.textContent='Klipp '+(slot?'B':'A')+' är kl
 preset(0)
 function live(){return P}function liveClips(){return clips}function engine(r){
 let t=Array(10).fill(100),ph=Array(8).fill(0),j=-1,left=0,noise=0,lp=0,d=new Float32Array(r),rev=new Float32Array(Math.round(.079*r)),pos=0,f=55,lead=220,seed=723,low=0,held=0,count=0,dc=0,peak=0
-return {reset(){j=-1;left=0;t.fill(100)},get step(){return j},sample(P=live(),clips=liveClips()){
+return {reset(first=0){j=first-1;left=0;t.fill(100);d.fill(0);rev.fill(0);lp=low=held=count=dc=peak=0;seed=723},get step(){return j},sample(P=live(),clips=liveClips()){
 let dur=r*15/P.bpm
 if(left--<=0){j=(j+1)%P.n;left+=dur*(1+(j%2?-1:1)*P.fx[4]*.003)
 for(let i=0;i<10;i++)if(P.a[i][j]){t[i]=ph[i]=0;if(i===6)f=55*2**([0,0,3,0,7,0,12,3,0,0,7,0,3,0,-2,7][j%16]/12);if(i===7)lead=j%4?329.63:220}}
@@ -240,11 +265,11 @@ return v*P.vol*.0095/Math.max(1,peak)}}}
 let g=document.querySelector('canvas').getContext('2d'),samples=new Float32Array(600)
 function paint(){g.clearRect(0,0,600,90);g.strokeStyle='#bcfa49';g.lineWidth=2;g.beginPath();for(let i=0;i<600;i++)g.lineTo(i,45+(run?samples[i]*44:Math.sin(i*.22)*Math.cos(i*.032)*32*Math.sin(i*.00524)));g.stroke()
 if(mode&&E.done){stopBeat();return}
-if(mode){let tile=timeline.children[E.index];if(mode==='song'&&tile&&!tile.classList.contains('current'))timeline.scrollLeft=Math.max(0,tile.offsetLeft-timeline.offsetLeft-10);positionText.textContent=E.label;for(let i=0;i<timeline.children.length;i++)timeline.children[i].classList.toggle('current',mode==='song'&&i===E.index)}
+if(mode){positionText.textContent=E.label;if(mode==='song')placeHead(E.bar,true)}
 let j=run&&!mode?E.step:-1;if(j!==shown){shown=j;[...grid.children].forEach((el,k)=>el.classList.toggle('now',j>=bank&&k%18===j-bank+1))}if(run)requestAnimationFrame(paint)}
 paint()
 async function initSound(){if(!ctx){ctx=new AudioContext();E=engine(ctx.sampleRate);node=ctx.createScriptProcessor(1024,0,1);node.onaudioprocess=e=>{let b=e.outputBuffer.getChannelData(0);if(run){for(let i=0;i<b.length;i++)b[i]=E.sample();samples.set(b.subarray(0,600))}else b.fill(0)};node.connect(ctx.destination)}await ctx.resume()}async function toggle(){await initSound();run=!run;if(mode==='song')songPlay.textContent=run?'Ⅱ Pausa låten':'▶ Fortsätt låten';play.textContent=run?'Ⅱ Paus':'▶ Spela';if(run)paint()}
-function stopBeat(){songPlay.textContent='▶ Spela hela låten';run=false;mode='';positionText.textContent='';for(let el of timeline.children)el.classList.remove('current');if(ctx)E=engine(ctx.sampleRate);play.textContent='▶ Spela';paint()}
+function stopBeat(){cue=0;placeHead(0);songPlay.textContent='▶ Spela hela låten';run=false;mode='';positionText.textContent='';for(let el of timeline.children)el.classList.remove('current');if(ctx)E=engine(ctx.sampleRate);play.textContent='▶ Spela';paint()}
 onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();toggle()}}
 function projects(save=false){let db=JSON.parse(localStorage.berra||'[]');files.innerHTML='<h2>'+(save?'Spara projekt':'Mina projekt')+'</h2><p>Sparas i den här webbläsaren.</p>'
 function btn(parent,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;parent.append(b)}
@@ -269,42 +294,109 @@ catch{stateText.textContent='Lokalt utrymme fullt – spara projektfilen!'}
 }
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function barsOf(row){return row.count*beats[row.id].p.n/16}
-function durationUI(){let n=line.reduce((s,row)=>s+barsOf(row),0);totalTime.textContent=n+' takter · '+clock(n*240/P.bpm)+' · '+P.bpm+' BPM'}
+function durationUI(){let n=songEnd();totalTime.textContent=n+' takter · '+clock(n*240/P.bpm)+' · '+P.bpm+' BPM'}
 function makeButton(parent,text,fn,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.disabled=disabled;parent.append(b);return b}
-function dragItem(el,x){el.draggable=true;el.ondragstart=e=>{drag=x;e.dataTransfer.setData('text/plain',String(x.id))};el.ondragend=()=>drag=null}
-function arrange(x,at){
-if(!x)return
-stopBeat()
-if(x.move){let [r]=line.splice(x.id,1);line.splice(at,0,r)}
-else line.splice(at,0,{id:x.id,count:1})
+function dragItem(el,x){el.draggable=true;el.ondragstart=e=>{drag=x;e.dataTransfer.setData('text/plain',String(x.id))};el.ondragend=()=>{ghost?.remove();drag=null}}
+let zoom=108,selected=-1,historyLine=[],cue=0,px=88,ghost=null
+const songEnd=()=>line.reduce((m,r)=>Math.max(m,r.start+barsOf(r)),0)
+function normalizeLine(){
+let cursor=0
+for(let r of line){
+if(!Number.isInteger(r.start)||r.start<0||r.start>4096)r.start=cursor
+if(!Number.isInteger(r.track)||r.track<0||r.track>3)r.track=0
+if(!Number.isInteger(r.gain)||r.gain<0||r.gain>100)r.gain=100
+cursor=Math.max(cursor,r.start+barsOf(r))
+}}
+function fits(r,skip=-1){return r.start>=0&&r.start<=4096&&r.track>=0&&r.track<4&&!line.some((q,i)=>i!==skip&&q.track===r.track&&r.start<q.start+barsOf(q)&&q.start<r.start+barsOf(r))}
+function commitLine(r,i=-1){
+if(r&&!fits(r,i)){lineInfo.textContent='Platsen är upptagen. Välj ett annat spår eller en annan takt.';inspectLine();return}
+stopBeat();historyLine.push(structuredClone(line));if(historyLine.length>40)historyLine.shift()
+if(!r){line.splice(i,1);selected=-1}else{selected=i<0?line.length:i;line[selected]=r}
 redraw(true)
+if(selected>=0){let l=line[selected].start*px;if(l<timeline.scrollLeft||l>timeline.scrollLeft+timeline.clientWidth-110)timeline.scrollLeft=Math.max(0,l-36)}
+}
+function undoLine(){if(historyLine.length){stopBeat();line=historyLine.pop();selected=-1;redraw(true)}}
+function arrange(x){commitLine({id:x.id,start:songEnd(),track:0,count:1,gain:100})}
+function inspectLine(){
+let r=line[selected];clipLabel.textContent=r?beats[r.id].title+' · '+clock(r.start*240/P.bpm)+' – '+clock((r.start+barsOf(r))*240/P.bpm):'Välj ett klipp'
+for(let c of [trackNum,barNum,loops,clipVol,cloneClip,delClip])c.disabled=!r
+trackNum.value=r?r.track+1:'';barNum.value=r?r.start+1:'';loops.value=r?r.count:'';clipVol.value=r?r.gain:100
+board.querySelectorAll('.region:not(.ghost)').forEach((el)=>el.classList.toggle('chosen',+el.dataset.i===selected))
+}
+for(let c of [trackNum,barNum,loops,clipVol])c.onchange=()=>{let r=line[selected];if(r)commitLine({...r,track:Math.max(0,Math.min(3,Math.round(trackNum.value)-1)),start:Math.max(0,Math.round(barNum.value)-1),gain:+clipVol.value,count:Math.max(1,Math.min(128,Math.round(loops.value)))},selected)}
+cloneClip.onclick=()=>{let r=line[selected],copy={...r,start:r.start+barsOf(r)};if(!fits(copy))copy.start=songEnd();commitLine(copy)}
+delClip.onclick=()=>commitLine(null,selected)
+function scaleLine(f){zoom=f?Math.max(4,Math.min(220,px*f)):0;renderLine();timeline.scrollLeft=0}
+function loc(e){let rect=board.getBoundingClientRect();return {bar:(e.clientX-rect.left-66)/px,track:Math.min(3,Math.max(0,Math.floor((e.clientY-rect.top-40)/72)))}}
+function previewLine(r,i){
+ghost?.remove();ghost=document.createElement('div');ghost.className='region ghost'+(fits(r,i)?'':' blocked')
+ghost.style.cssText='top:'+(44+r.track*72)+'px;left:'+(66+r.start*px)+'px;width:'+barsOf(r)*px+'px;--tone:#'+colors[r.id%8]
+board.append(ghost);lineInfo.textContent='Spår '+(r.track+1)+' · takt '+(r.start+1)+' · ×'+r.count
+}
+function slide(e){let b=timeline.getBoundingClientRect();if(e.clientX>b.right-30)timeline.scrollLeft+=24;if(e.clientX<b.left+85)timeline.scrollLeft-=24}
+function beginMove(e,i){
+if(e.button!==0)return
+e.preventDefault();selected=i;inspectLine()
+let r=line[i],a=loc(e),resize=e.target.classList.contains('handle'),next,el=e.currentTarget
+el.setPointerCapture(e.pointerId)
+el.onpointermove=ev=>{if(Math.abs(ev.clientX-e.clientX)+Math.abs(ev.clientY-e.clientY)<4)return
+slide(ev);let b=loc(ev);next={...r}
+if(resize)next.count=Math.min(128,Math.max(1,r.count+Math.round((b.bar-a.bar)*16/beats[r.id].p.n)))
+else{next.start=Math.max(0,r.start+Math.round(b.bar-a.bar));next.track=b.track}
+previewLine(next,i)}
+el.onlostpointercapture=el.onpointercancel=el.onpointerup=ev=>{el.onpointermove=el.onpointerup=el.onpointercancel=el.onlostpointercapture=null;ghost?.remove();if(next&&ev.type==='pointerup'){commitLine(next,i);if(resize)loops.dispatchEvent(new Event('input',{bubbles:true}))}}
+}
+timeline.ondragover=e=>{if(!drag)return;e.preventDefault();slide(e);let b=loc(e);previewLine({id:drag.id,start:Math.max(0,Math.floor(b.bar)),track:b.track,count:1,gain:100},-1)}
+timeline.ondrop=e=>{e.preventDefault();ghost?.remove();if(!drag)return;let b=loc(e);commitLine({id:drag.id,start:Math.max(0,Math.floor(b.bar)),track:b.track,count:1,gain:100});drag=null}
+function placeHead(bar,follow=false){
+let h=document.getElementById('headLine');if(!h)return
+h.style.left=66+bar*px+'px'
+if(follow&&(bar*px<timeline.scrollLeft||bar*px>timeline.scrollLeft+timeline.clientWidth-90))timeline.scrollLeft=Math.max(0,bar*px-40)}
+window.addEventListener('resize',()=>{if(!zoom)renderLine()})
+function renderLine(){
+normalizeLine();let end=songEnd(),available=Math.max(160,timeline.clientWidth-68)
+px=zoom||available/Math.max(4,end)
+let n=Math.max(Math.ceil(available/px),zoom?Math.max(16,end+8):Math.max(4,end)),stride=Math.max(1,Math.ceil(54/px))
+board.style.width=(66+n*px)+'px';board.style.setProperty('--bar',px+'px')
+board.innerHTML='<div id="ruler"><b>TAKT</b></div>'+[1,2,3,4].map((x,i)=>'<div class="lane" style="top:'+(40+i*72)+'px"><b>SPÅR '+x+'</b></div>').join('')+'<div id="headLine"></div>'
+let ruler=board.firstElementChild,lanes=board.querySelectorAll('.lane')
+for(let j=0;j<n;j+=stride){let s=document.createElement('span');s.style.left=66+j*px+'px';s.innerHTML=(j+1)+'<br>'+clock(j*240/P.bpm);ruler.append(s)}
+ruler.onclick=e=>{let bar=Math.floor(loc(e).bar);if(bar<0||bar>=end)return;let resumeSong=mode==='song'&&run;stopBeat();cue=bar;placeHead(bar);lineInfo.textContent='Start från takt '+(bar+1);if(resumeSong)playSong()}
+let patterns=new Map()
+line.forEach((r,i)=>{
+let b=beats[r.id],p=b.p,el=document.createElement('div');el.className='region';el.dataset.i=i
+el.style.cssText='--tone:#'+colors[r.id%8]+';left:'+(66+r.start*px)+'px;width:'+Math.max(1,barsOf(r)*px-1)+'px'
+el.innerHTML='<span></span><div class="pattern"></div><div class="handle" title="Dra för att loopa">Ⅱ</div>'
+el.children[2].style.width=Math.min(14,Math.max(3,px*barsOf(r)*.33))+'px'
+el.firstChild.textContent=b.title+' ×'+r.count;el.title=b.title+' · takt '+(r.start+1)+' · '+r.count+' loopar'
+if(!patterns.has(p)){let marks=''
+for(let k=0;k<p.n;k++)p.a.forEach((a,j)=>{if(a[k]&&!p.mute[j])marks+='<rect x="'+k*6+'" y="'+j*3.5+'" width="5" height="2.8"/>'})
+patterns.set(p,'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+p.n*6+'" height="36" preserveAspectRatio="none" viewBox="0 0 '+p.n*6+' 36"><g fill="#152332">'+marks+'</g><path stroke="#152332" d="M0 0V36"/></svg>')+'")')}
+el.children[1].style.backgroundImage=patterns.get(p);el.children[1].style.backgroundSize=px*p.n/16+'px 36px'
+el.onpointerdown=e=>beginMove(e,i);lanes[r.track].append(el)})
+inspectLine();placeHead(cue);backLine.disabled=!historyLine.length;lineInfo.textContent=end?'Klicka på tidslinjalen för att välja start.':'Dra hit ett beat från Mina beats.'
 }
 function redraw(save=false){
-if(save)persist()
+normalizeLine();if(save)persist()
 updateBeat.disabled=duplicate.disabled=active<0
-shelf.replaceChildren();timeline.replaceChildren()
+shelf.replaceChildren()
 if(!beats.length)shelf.textContent='1. Skapa rytmen ovan.  2. Spara den som ett beat.  3. Duplicera och lägg till fler ljud.'
 beats.forEach(({title,p},id)=>{
 let card=document.createElement('div');card.className='tile'+(id===active?' selected':'');card.style.setProperty('--tone','#'+colors[id%8])
 let name=document.createElement('div');name.textContent=title+' · '+p.n+' steg';card.append(name)
 makeButton(card,'▶ Lyssna',()=>playSong(id));makeButton(card,'Öppna',()=>openBeat(id));makeButton(card,'＋ Till låten',()=>arrange({id},line.length))
-makeButton(card,'×',()=>{if(line.some(r=>r.id===id))return alert('Ta först bort beatet från tidslinjen.');if(!confirm('Ta bort '+title+'?'))return;stopBeat();beats.splice(id,1);line.forEach(r=>{if(r.id>id)r.id--});if(active===id)active=-1;else if(active>id)active--;redraw(true)}).title='Ta bort beat'
+makeButton(card,'×',()=>{if(line.some(r=>r.id===id))return alert('Ta först bort beatet från tidslinjen.');if(!confirm('Ta bort '+title+'?'))return;stopBeat();historyLine=[];beats.splice(id,1);line.forEach(r=>{if(r.id>id)r.id--});if(active===id)active=-1;else if(active>id)active--;redraw(true)}).title='Ta bort beat'
 dragItem(card,{id});shelf.append(card)})
-if(!line.length)timeline.textContent='Dra hit ett beat eller klicka på ”＋ Till låten”.'
-let start=0
-line.forEach((row,i)=>{
-let card=document.createElement('div');card.className='tile';card.style.setProperty('--tone','#'+colors[row.id%8]);let name=document.createElement('div');name.textContent=(i+1)+'. '+beats[row.id].title;card.append(name)
-let info=document.createElement('p');info.textContent=clock(start*240/P.bpm)+' · '+barsOf(row)+' takter';card.append(info);start+=barsOf(row)
-let label=document.createElement('label');label.textContent='Repetitioner';let times=document.createElement('input');times.type='number';times.min=1;times.max=128;times.value=row.count;times.onchange=()=>{stopBeat();row.count=Math.min(128,Math.max(1,Math.round(+times.value)||1));redraw(true)};label.append(times);card.append(label)
-makeButton(card,'←',()=>arrange({move:true,id:i},i-1),!i);makeButton(card,'→',()=>arrange({move:true,id:i},i+1),i===line.length-1)
-makeButton(card,'Ta bort',()=>{stopBeat();line.splice(i,1);redraw(true)})
-dragItem(card,{move:true,id:i});card.ondragover=e=>e.preventDefault();card.ondrop=e=>{e.preventDefault();e.stopPropagation();arrange(drag,i)};timeline.append(card)})
+renderLine()
 songPlay.disabled=!line.length;songWav.disabled=!line.length||busy;durationUI()
 }
-timeline.ondragover=e=>e.preventDefault();timeline.ondrop=e=>{e.preventDefault();arrange(drag,line.length)}
 function saveBeat(update){
 stopBeat();let title=beatTitle.value.trim()||'Beat '+(beats.length+1)
 if(!update){if(beats.some(b=>b.title===title))title+=' '+(beats.length+1);active=beats.length}
+if(update&&beats[active].p.n!==P.n){
+let prev=beats[active].p;beats[active].p=P
+if(line.some((r,i)=>r.id===active&&!fits(r,i))){beats[active].p=prev;alert('Det längre beatet skulle överlappa ett annat klipp. Flytta klippet först.');return}
+historyLine=[]}
 beats[active]={title,p:structuredClone(P)};beatTitle.value=title;redraw(true)
 }
 function copyBeat(){beatTitle.value=(beatTitle.value.trim()||beats[active].title)+' kopia';saveBeat(false)}
@@ -314,19 +406,22 @@ let link=document.createElement('a');link.download='DJ-Berra-projekt.json';link.
 function validBeat(p){return p&&[16,32].includes(p.n)&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&[p.v,p.fx,p.a].every(a=>Array.isArray(a)&&a.length===10)&&p.a.every(a=>Array.isArray(a)&&a.length===32&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<6&&Number.isInteger(p.k)&&p.k>=0&&p.k<9&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&atob(c.data).length%2===0&&Number.isFinite(c.sync)))}
 function restore(w){
 if(!Array.isArray(w.beats)||!w.beats.every(b=>typeof b.title==='string'&&validBeat(b.p))||!Array.isArray(w.line)||!w.line.every(r=>Number.isInteger(r.id)&&w.beats[r.id]&&Number.isInteger(r.count)&&r.count>0&&r.count<=128)||!validBeat(w.editor))throw Error()
-stopBeat();beats=w.beats;line=w.line;active=Number.isInteger(w.active)&&beats[w.active]?w.active:-1;beatTitle.value=beats[active]?.title||'';P=w.editor;old=null;refresh();redraw(true)}
+stopBeat();selected=-1;historyLine=[];beats=w.beats;line=w.line;active=Number.isInteger(w.active)&&beats[w.active]?w.active:-1;beatTitle.value=beats[active]?.title||'';P=w.editor;old=null;refresh();redraw(true)}
 projectPick.onchange=async()=>{try{let w=JSON.parse(await projectPick.files[0].text());if(w.version!==1)throw Error();if(confirm('Öppna projektet och ersätta aktuella beats och tidslinjen?'))restore(w)}catch{alert('Ogiltig projektfil.')}finally{projectPick.value=''}}
-function arrangement(rate,id){
-let bpm=P.bpm,rows=id===undefined?line:[{id,count:1}],end=0,cache=new Map()
-let plan=rows.map(row=>{let b=beats[row.id];if(!cache.has(b))cache.set(b,decodeParts(b.p));let start=end;end+=barsOf(row);return {p:{...b.p,bpm},title:b.title,clips:cache.get(b),start:Math.round(start*rate*240/bpm),end:Math.round(end*rate*240/bpm)}})
-let i=0,pos=0,voice=engine(rate),block=plan[0],length=plan.at(-1).end
-return {length,get done(){return pos>=length},get index(){return i},get step(){return voice.step},get label(){return block.title+' · '+clock(pos/rate)+' / '+clock(length/rate)},sample(level=P.vol){
+function arrangement(rate,id,from=0){
+let bpm=P.bpm,unit=240*rate/bpm,rows=id===undefined?line:[{id,count:1,start:0,track:0,gain:100}],cache=new Map()
+let plan=rows.map(row=>{let b=beats[row.id];if(!cache.has(b))cache.set(b,decodeParts(b.p));return {p:{...b.p,bpm},title:b.title,clips:cache.get(b),start:Math.round(row.start*unit),end:Math.round((row.start+barsOf(row))*unit),track:row.track,gain:row.gain/100}}).sort((a,b)=>a.start-b.start)
+let length=plan.reduce((m,b)=>Math.max(m,b.end),0),pos=Math.round(from*unit),cursor=0,voices=Array.from({length:Math.max(...plan.map(b=>b.track))+1},()=>engine(rate)),playing=[]
+return {length,get done(){return pos>=length},get bar(){return pos/unit},get step(){return -1},get label(){return (playing.map(b=>b.title).join(' + ')||'Paus')+' · '+clock(pos/rate)+' / '+clock(length/rate)},sample(level=P.vol){
 if(pos>=length)return 0
-if(pos>=block.end){block=plan[++i];voice.reset()}
-block.p.vol=level
-let y=voice.sample(block.p,block.clips)*Math.min(1,(pos-block.start)/48,(block.end-pos)/128);pos++;return y}}
+while(cursor<plan.length&&plan[cursor].start<=pos){let b=plan[cursor++];if(b.end<=pos)continue
+b.voice=voices[b.track];b.voice.reset(Math.round((pos-b.start)/unit)*16%b.p.n);playing.push(b)}
+let mix=0
+for(let k=playing.length-1;k>=0;k--){let b=playing[k];if(pos>=b.end){playing.splice(k,1);continue}
+b.p.vol=level;mix+=b.gain*b.voice.sample(b.p,b.clips)*Math.min(1,(pos-b.start)/48,(b.end-pos)/128)}
+pos++;let cap=level*.0095;return Math.abs(mix)>cap*.8&&cap?Math.sign(mix)*cap*(.8+.2*Math.tanh((Math.abs(mix)/cap-.8)*5)):mix}}
 }
-async function playSong(id){if(mode==='song'&&id===undefined){await toggle();return}stopBeat();hush();await initSound();mode=id===undefined?'song':'preview';if(mode==='song')songPlay.textContent='Ⅱ Pausa låten';E=arrangement(ctx.sampleRate,id);run=true;play.textContent='Ⅱ Paus';paint()}
+async function playSong(id){if(mode==='song'&&id===undefined){await toggle();return}let from=id===undefined&&cue<songEnd()?cue:0;stopBeat();hush();await initSound();mode=id===undefined?'song':'preview';if(mode==='song')songPlay.textContent='Ⅱ Pausa låten';E=arrangement(ctx.sampleRate,id,from);run=true;play.textContent='Ⅱ Paus';paint()}
 try{let w=JSON.parse(localStorage.berraArrangement||'null');if(w){beats=w.beats;line=w.line}}catch{}
 redraw()
 const lessons=[
@@ -337,8 +432,8 @@ const lessons=[
 ['Bygg vidare på en kopia','#duplicate','Tryck på Duplicera beat. Kopian blir vald direkt. Om knappen är grå behöver du först spara ett beat eller klicka på Öppna i Mina beats.','dup'],
 ['Ändra bara kopian','#updateBeat','Ändra några rutor i rytmen ovan, döp kopian till Bas och tryck på Uppdatera beat. Alla delar av låten som använder just kopian får ändringen.','update'],
 ['Lägg till två delar','#shelf','Välj Lyssna för att höra ett sparat beat. Klicka på + Till låten på Intro och sedan på Bas. Du kan också dra korten till tidslinjen. Öppna hämtar ett beat för redigering.','add'],
-['Bestäm låtens längd','#timeline','Sätt Repetitioner till 4 på introt. Flytta delarna med pilarna eller dra dem. Ta bort här påverkar bara tidslinjen. Ett beat med 16 steg tar en takt och 32 steg tar två.','repeat'],
-['Lyssna på övergången','#songPlay','Välj Spela hela låten. Den aktuella delen markeras. Lyssna efter när basen kommer in. Pausa med samma knapp och stoppa med fyrkanten.','song'],
+['Bestäm låtens längd','#timeline','Dra det andra klippet till spår 2. Klicka på introt och dra högerkanten till fyra loopar. Du kan också skriva 4 i Loopar totalt. Ta bort här påverkar bara tidslinjen. Ett beat med 16 steg tar en takt och 32 steg tar två.','repeat'],
+['Lyssna på övergången','#songPlay','Välj Spela hela låten. Den röda linjen visar var du är. Klicka på tidslinjalen för att hoppa till en annan takt. Lyssna efter när basen kommer in. Pausa med samma knapp och stoppa med fyrkanten.','song'],
 ['Spara för nästa gång','#arr .bar:last-of-type','Välj Spara projektfil för att få en redigerbar JSON-fil. Öppna projektfil läser in den igen, även på en annan dator. Spara projekt längst upp sparar bara i den här webbläsaren.','file','Mina projekt öppnar lokala projekt. Din vanliga studio och GitHub Pages har varsin lokal lagring. Använd projektfilen för att flytta mellan dem. Uppdatera ditt beat innan du exporterar låten.'],
 ['Exportera ljud','#songWav','Hela låten WAV sparar tidslinjen som en ljudfil. Beat WAV högst upp upprepar bara rytmen i editorn så många takter du väljer. Behåll även projektfilen för att kunna ändra låten senare.','export'],
 ['Tempo och grundbeats','#tempo','BPM betyder slag per minut. Startvärdet är 125. Testa 130 och ändra tillbaka. Tempot gäller hela låten. Grundbeat väljer en färdig rytm och ljudinställningar. Spara egna ändringar före stilbyte.','tempo'],
@@ -383,7 +478,7 @@ function check(e){
 if(guideBox.hidden||passed||guideBox.contains(e.target))return
 let el=e.target,txt=el.textContent||'',action=lessons[lessonIndex][3],ok=false
 if(e.type==='click')ok=({play:el===play,pad:el.matches('.pad'),mute:el.matches('.track'),save:txt.includes('Spara som nytt beat')&&el.matches('button'),dup:el===duplicate,update:el===updateBeat,add:el.matches('button')&&txt.includes('Till låten')&&line.length>=2,song:el===songPlay,file:txt==='↓ Spara projektfil',export:el===songWav,listen:txt==='▶ Lyssna'&&editor.contains(el),clip:txt.startsWith('Till klipp')&&endAt-startAt<=8,ai:el===goAI})[action]
-if(e.type==='input'||e.type==='change')ok=({repeat:e.composedPath().includes(timeline)&&el.matches('input'),tempo:el===tempo,length:el===len,power:power.contains(el),effect:fx.contains(el),import:el===audioPick,stem:el===stemList})[action]
+if(e.type==='input'||e.type==='change')ok=({repeat:el===loops,tempo:el===tempo,length:el===len,power:power.contains(el),effect:fx.contains(el),import:el===audioPick,stem:el===stemList})[action]
 if(e.type==='drop')ok=action==='add'&&line.length>=2
 if(ok){passed=true;feedback.textContent='✓ Provat! Gå vidare när du vill.'}
 }
