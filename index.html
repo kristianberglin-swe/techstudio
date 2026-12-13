@@ -5,8 +5,10 @@
 #power{background:linear-gradient(110deg,#28252b,#211c22);border-color:#593735;padding:14px 20px;gap:22px}#power b,#power output{color:#ff9157}#power label:last-child{flex:1;min-width:215px}#power input{flex:1;accent-color:#ff733a}#power output{font-size:17px;width:50px}#fx{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}#fx input{width:100%;max-width:none;margin:0}#fx b{grid-column:1/-1}select option{background:#242731}@media(max-width:800px){#fx{grid-template-columns:1fr 1fr}}
 #editor{width:100%;color:#bac2ce}#editor canvas{width:100%;display:block;cursor:crosshair;margin:10px 0;touch-action:none}#detail{height:115px!important}#editor input{width:auto}#editor input[type=number]{background:#12141a;color:white;border:1px solid #49515d;padding:8px;width:95px;border-radius:6px}.pick{color:#bcfa49;border:1px solid #667452;border-radius:8px;cursor:pointer;padding:10px}
 #arr{display:block}#arr .bar{margin:10px 0}#shelf,#timeline{display:flex;gap:12px;overflow:auto;padding:12px 0 20px;color:#c3cada}#timeline{background:#10131a;border:1px dashed #49505d;border-radius:10px;padding:14px;margin:14px 0}.tile{flex:none;padding:12px;border:1px solid #444c5a;border-top:4px solid var(--tone);background:#212631;border-radius:10px;cursor:grab}.tile>div{color:var(--tone);font-weight:bold;max-width:320px;overflow-wrap:anywhere}.tile button{padding:7px 10px;margin:10px 4px 0 0}.tile.selected{border-color:var(--tone)}.tile.current{background:#394632;box-shadow:0 0 0 2px #bcfa49}#arr input:not([hidden]){background:#11151e;color:white;border:1px solid #505969;border-radius:7px;padding:9px;width:65px}#arr #beatTitle{width:205px}button:disabled{opacity:.45;cursor:default}#stateText{color:#bcfa49}
+
+#guideStart{color:#c3ff54;border-color:#78964a}#guideBox{position:fixed;z-index:10;bottom:12px;left:50%;transform:translateX(-50%);width:min(720px,96vw);max-height:46dvh;overflow:auto;background:#181e29;border:1px solid #809957;padding:14px 20px;box-shadow:0 10px 40px #000b;border-radius:16px}#guideBox .bar{margin:0;gap:6px}#guideBox p{line-height:1.55;margin:9px 0;font-size:15px}#guideBox summary{cursor:pointer;color:#beff51;margin-bottom:10px}#guideBox select{max-width:calc(100% - 95px);font-size:15px}#guideBox progress{accent-color:#c3ff54;width:100%;height:6px}.guided{outline:2px solid #c3ff54!important;outline-offset:4px;box-shadow:0 0 18px #bbff4536!important}.learning{padding-bottom:var(--guideHeight,270px)}@media(max-width:600px){#guideBox{padding:10px}#guideBox p{font-size:13px}#feedback{font-size:11px}#guideBox button{padding:8px}#guideBox select{font-size:13px}}
 </style>
-<header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button onclick="projects()">Mina projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
+<header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button id=guideStart>▷ Starta guide</button><button onclick="projects()">Mina projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
 <section><button class=green id=play onclick="toggle()">▶ Spela</button><button onclick="stopBeat()" aria-label=Stopp style="font-size:22px">■</button><label><input id=tempo type=number min=80 max=190 value=125 onchange="this.value=P.bpm=Math.max(80,Math.min(190,+this.value));redraw()"><b>BPM</b></label><canvas width=600 height=90></canvas><label><b>MASTER</b><input type=range id=vol oninput="P.vol=+this.value"></label></section>
 <section id=power><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label></section><section id=sampler><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><small id=notice>Endast på din enhet</small>
 <div id=editor hidden>
@@ -34,6 +36,12 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <section id=fx></section>
 <footer>Klicka på rutorna för att skapa rytmen. Klicka på ett instrument för att tysta det. Mellanslag spelar eller pausar. <span id=msg></span></footer>
 <dialog id=files></dialog><dialog id=exp><h2>Exportera WAV</h2><p>Välj längd i takter, 4 slag per takt.</p><select id=bars><option>2</option><option selected>8</option><option>16</option><option>32</option><option>64</option></select> <button class=green onclick="wav()">Ladda ner</button> <button onclick="exp.close()">Avbryt</button></dialog>
+<aside id=guideBox hidden aria-label="Interaktiv guide">
+<div class=bar><select id=lessonMenu aria-label="Välj övning"></select><i></i><button onclick="closeLesson()" aria-label="Stäng guiden">Stäng ×</button></div>
+<progress id=progressGuide max=20></progress>
+<p id=lessonText></p><details id=lessonInfo><summary>Visa förklaringar</summary><p id=lessonExtra></p></details>
+<div class=bar><output aria-live=polite id=feedback></output><i></i><button id=prevLesson onclick="lesson(lessonIndex-1)">← Bakåt</button><button class=green id=nextLesson onclick="lesson(lessonIndex+1)">Nästa →</button></div>
+</aside>
 <script>
 const names=['Kick','Rumble','Clap','Hi-hat','Open hat','Perc','Acid bass','Synth'],colors=['bbfc45','79eba3','40dfdc','5abaff','888aff','bc86ff','ff78b7','ff9659','ffe46e','64ffe1'],presets=[
 ['048c','26ae','4c','23579abdef','26ae','7df','1369be','0a'],
@@ -321,4 +329,65 @@ let y=voice.sample(block.p,block.clips)*Math.min(1,(pos-block.start)/48,(block.e
 async function playSong(id){if(mode==='song'&&id===undefined){await toggle();return}stopBeat();hush();await initSound();mode=id===undefined?'song':'preview';if(mode==='song')songPlay.textContent='Ⅱ Pausa låten';E=arrangement(ctx.sampleRate,id);run=true;play.textContent='Ⅱ Paus';paint()}
 try{let w=JSON.parse(localStorage.berraArrangement||'null');if(w){beats=w.beats;line=w.line}}catch{}
 redraw()
+const lessons=[
+['Spela ditt första beat','#play','Sänk Master till en bekväm nivå och tryck på Spela. Lyssna på pulsen. Mellanslag pausar och fortsätter. Fyrkanten stoppar och börjar om från steg 1.','play'],
+['Bygg en rytm','#scroll','Klicka på en ruta på raden Kick. Varje lysande ruta spelar ett ljud. Prova steg 1, 5, 9 och 13 för fyra jämna slag. Ångra tar tillbaka senaste ändringen.','pad'],
+['Hör varje instrument','#scroll','Klicka på ett instrumentnamn för att tysta det och klicka igen för att höra det. Prova Acid bass. Reglaget till höger styr bara det spårets volym.','mute','Kick är bastrumman. Rumble är ett lågt muller. Clap är ett handklapp. Hi-hat är kort och metallisk, Open hat klingar ut längre. Perc lägger till slagverk. Acid bass spelar en basgång och Synth lägger till toner.'],
+['Spara ditt intro','#arr .bar:nth-child(2)','Skriv Intro i namnfältet. Klicka på Spara som nytt beat. Du får en separat kopia av rytmen, ljuden och effekterna i Mina beats.','save'],
+['Bygg vidare på en kopia','#duplicate','Tryck på Duplicera beat. Kopian blir vald direkt. Om knappen är grå behöver du först spara ett beat eller klicka på Öppna i Mina beats.','dup'],
+['Ändra bara kopian','#updateBeat','Ändra några rutor i rytmen ovan, döp kopian till Bas och tryck på Uppdatera beat. Alla delar av låten som använder just kopian får ändringen.','update'],
+['Lägg till två delar','#shelf','Välj Lyssna för att höra ett sparat beat. Klicka på + Till låten på Intro och sedan på Bas. Du kan också dra korten till tidslinjen. Öppna hämtar ett beat för redigering.','add'],
+['Bestäm låtens längd','#timeline','Sätt Repetitioner till 4 på introt. Flytta delarna med pilarna eller dra dem. Ta bort här påverkar bara tidslinjen. Ett beat med 16 steg tar en takt och 32 steg tar två.','repeat'],
+['Lyssna på övergången','#songPlay','Välj Spela hela låten. Den aktuella delen markeras. Lyssna efter när basen kommer in. Pausa med samma knapp och stoppa med fyrkanten.','song'],
+['Spara för nästa gång','#arr .bar:last-of-type','Välj Spara projektfil för att få en redigerbar JSON-fil. Öppna projektfil läser in den igen, även på en annan dator. Spara projekt längst upp sparar bara i den här webbläsaren.','file','Mina projekt öppnar lokala projekt. Din vanliga studio och GitHub Pages har varsin lokal lagring. Använd projektfilen för att flytta mellan dem. Uppdatera ditt beat innan du exporterar låten.'],
+['Exportera ljud','#songWav','Hela låten WAV sparar tidslinjen som en ljudfil. Beat WAV högst upp upprepar bara rytmen i editorn så många takter du väljer. Behåll även projektfilen för att kunna ändra låten senare.','export'],
+['Tempo och grundbeats','#tempo','BPM betyder slag per minut. Startvärdet är 125. Testa 130 och ändra tillbaka. Tempot gäller hela låten. Grundbeat väljer en färdig rytm och ljudinställningar. Spara egna ändringar före stilbyte.','tempo'],
+['Fler steg och variation','#len','Välj 32 steg. Första takten kopieras till nästa. Växla mellan 1–16 och 17–32 och ändra slutet på andra takten. Slumpa skapar en ny rytm. Rensa tömmer rutorna.','length'],
+['Ge kicken mer tryck','#power','Prova Industrial Kick och dra långsamt upp Brutality. Du hör mer bas och distorsion. Prova sedan Deep Kick på samma volym för att höra skillnaden.','power'],
+['Förstå effekterna','#fx','Prova att dra ned Filter och sedan upp igen. Jämför en effekt i taget. Öppna förklaringarna här för att se vad alla tio reglage gör.','effect','Filter dämpar ljusa ljud när du drar ned det. Reverb ger rumsklang. Delay skapar ekon. Distortion gör ljudet råare. Swing förskjuter vartannat steg. Overdrive ger hårdare klippning. Bitcrusher ger ett digitalt knaster. Bass Boost förstärker basen. Saturation ger fler övertoner. Sidechain sänker bas och synth tillfälligt när kicken slår.'],
+['Importera en låt','#sampler','Klicka på Importera MP3 / WAV och välj en egen låt. Ljudet läses på din enhet. Uppskattat BPM gäller den importerade låten och kan korrigeras manuellt.','import'],
+['Klipp ut en takt','#detail','Klicka i den övre vågformen för att hitta rätt ställe. Dra i den nedre eller välj 1 takt. Tryck på Lyssna. Loopa upprepar urvalet. Finjustera Start och Slut i sekunder.','listen','Fäst vid slag försöker hitta närmaste trumslag. Synka tempo anpassar klippets hastighet till studion när du använder det i beatet. Tonhöjden ändras också.'],
+['Lägg klippet i beatet','#clipMsg','Markera högst 8 sekunder och välj Till klipp A eller B. En ny rad visas i rytmen. Tänd en ruta där ljudet ska börja. Varje ny tänd ruta startar om klippet.','clip'],
+['Separera instrument med AI','#goAI','Börja med Markering och en kort bit. Klicka på Separera i fyra spår. Modellen hämtas via internet, cirka 180 MB. Hela låten kan ta lång tid. Du kan avbryta.','ai'],
+['Använd ett isolerat spår','#stemResults','När separationen är klar väljer du Trummor, Bas, Sång eller Övriga instrument. Lyssna och välj ett klipp till A eller B, eller hämta hela spåret som WAV. Original visar hela mixen igen.','stem']
+]
+let lessonIndex=0,highlighted,passed=false
+function closeLesson(){
+guideBox.hidden=true;highlighted?.classList.remove('guided');document.body.classList.remove('learning');document.body.style.removeProperty('--guideHeight')
+}
+function guideSize(){if(!guideBox.hidden)document.body.style.setProperty('--guideHeight',(guideBox.offsetHeight+36)+'px')}
+function lesson(n){
+if(n>=lessons.length){lessonIndex=0;try{localStorage.berraGuide=0}catch{}closeLesson();guideStart.textContent='✓ Repetera guiden';return}
+lessonIndex=Math.max(0,n);passed=false
+let [title,sel,description,action,more]=lessons[lessonIndex]
+highlighted?.classList.remove('guided')
+guideBox.hidden=false;document.body.classList.add('learning')
+lessonMenu.value=lessonIndex;lessonText.textContent=description;lessonInfo.hidden=!more;lessonInfo.open=false;lessonExtra.textContent=more||''
+progressGuide.value=lessonIndex+1;prevLesson.disabled=!lessonIndex;nextLesson.textContent=lessonIndex===lessons.length-1?'Klar ✓':'Nästa →'
+feedback.textContent='Steg '+(lessonIndex+1)+' av '+lessons.length
+highlighted=document.querySelector(sel)
+if(!highlighted?.getClientRects().length){highlighted=sampler;feedback.textContent=lessonIndex===19?'Separera ett klipp först':'Importera ljud först'}
+highlighted.classList.add('guided');guideSize()
+let rect=highlighted.getBoundingClientRect(),space=innerHeight-guideBox.offsetHeight
+window.scrollBy({top:rect.top-Math.max(14,(space-rect.height)/2),behavior:'smooth'})
+try{localStorage.berraGuide=lessonIndex}catch{}
+}
+function tutorialReady(){
+lessons.forEach(([title],i)=>lessonMenu.add(new Option((i+1)+'. '+title,i)))
+let last=0;try{last=Number(localStorage.berraGuide)||0}catch{}
+lessonIndex=lessons[last]?last:0
+guideStart.onclick=()=>lesson(lessonIndex);lessonMenu.onchange=()=>lesson(+lessonMenu.value)
+lessonInfo.ontoggle=guideSize;window.addEventListener('resize',guideSize)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))closeLesson()})
+function check(e){
+if(guideBox.hidden||passed||guideBox.contains(e.target))return
+let el=e.target,txt=el.textContent||'',action=lessons[lessonIndex][3],ok=false
+if(e.type==='click')ok=({play:el===play,pad:el.matches('.pad'),mute:el.matches('.track'),save:txt.includes('Spara som nytt beat')&&el.matches('button'),dup:el===duplicate,update:el===updateBeat,add:el.matches('button')&&txt.includes('Till låten')&&line.length>=2,song:el===songPlay,file:txt==='↓ Spara projektfil',export:el===songWav,listen:txt==='▶ Lyssna'&&editor.contains(el),clip:txt.startsWith('Till klipp')&&endAt-startAt<=8,ai:el===goAI})[action]
+if(e.type==='input'||e.type==='change')ok=({repeat:e.composedPath().includes(timeline)&&el.matches('input'),tempo:el===tempo,length:el===len,power:power.contains(el),effect:fx.contains(el),import:el===audioPick,stem:el===stemList})[action]
+if(e.type==='drop')ok=action==='add'&&line.length>=2
+if(ok){passed=true;feedback.textContent='✓ Provat! Gå vidare när du vill.'}
+}
+for(let event of ['click','input','change','drop'])document.addEventListener(event,check)
+}
+tutorialReady()
 </script></html>
