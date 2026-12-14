@@ -142,7 +142,7 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <div id=sampleActions><input id=sampleTitle maxlength=45 placeholder="Namn på klippet" aria-label="Namn på klippet"><button class=green onclick="sendSample(true)">＋ Lägg direkt på tidslinjen</button><button onclick="sendSample(false)">Spara som eget beat</button><button onclick="archiveSample()">Spara i bibliotek</button></div><span aria-live=polite id=clipMsg>Välj 1 eller 2 takter för en jämn loop. Max 60 sekunder per klipp.</span></div>
 <details id=sampleBank><summary>Mitt samplebibliotek (<span id=sampleCount>0</span>)</summary>
 <p>Klipp sparas i den här webbläsaren och kan användas i flera låtar. Projektfiler innehåller de klipp som ingår i dina beats.</p><output id=sampleStatus></output><div id=sampleRows></div></details></section>
-<main data-pane="beat"><div class=bar style="margin-bottom:10px"><b style="color:#beff55">Färdiga beats</b><select id=starterChoice aria-label="Välj techno eller hiphop"></select><button id=starterHear>▶ Provlyssna</button><button class=green id=starterUse>Använd beat</button><small>Byter aktuellt beat. Spara dina ändringar först.</small></div><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option><option>Sub Attack</option><option>Rave Pressure</option><option>Earthquake</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
+<main data-pane="beat"><div class=bar style="margin-bottom:10px"><b style="color:#beff55">Färdiga beats</b><select id=starterChoice aria-label="Välj techno eller hiphop"></select><button id=starterHear>▶ Provlyssna</button><button class=green id=starterUse>Använd beat</button><small>Byter beat och tempo för hela låten. Spara dina ändringar först.</small></div><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option><option>Sub Attack</option><option>Rave Pressure</option><option>Earthquake</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
 <div id=bankTabs><button id=baseBank onclick="choosePage(false)">Trummor & synth</button><button id=extraBank onclick="choosePage(true)">Bas & sirener</button><small id=soundHint></small></div><div id=scroll><div id=grid></div></div></main><div id=dropPanel data-pane="drop">
 <div class=bar><h2>⚡ Drop Builder</h2><i></i><output id=dropTime></output><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>
 <div class=bar>
@@ -656,18 +656,32 @@ const starters=[
 ]
 function starterPattern(i){
 let [title,kick,raw,swing,notes]=starters[i],hip=i>=10
-let p={k:0,starter:i,bpm:P.bpm,vol:P.vol,kick,raw,n:32,parts:[],mute:[],a:[],v:[],fx:[i===12||i===15?60:96,hip?5:12,i===3?39:7,hip?2:11,swing,hip?0:8,0,hip?22:17,11,hip?28:65]}
+let p={k:0,starter:i,bpm:hip?105:125,vol:P.vol,kick,raw,n:32,parts:[],mute:[],a:[],v:[],fx:[i===12||i===15?60:96,hip?5:12,i===3?39:7,hip?2:11,swing,hip?0:8,0,hip?47:(i===0||i===4?49:38),hip?14:12,hip?50:73]}
 fillTracks(p)
-p.v.splice(0,8,94,38,hip?82:59,hip?38:44,39,40,47,30)
+p.v.splice(0,8,100,56,hip?79:55,hip?32:38,33,35,48,27)
 notes.split(/ +/).forEach((row,k)=>{
 let [a,b=a]=row.split('/')
 p.a[k<8?k:k+2]=Array.from({length:32},(_,j)=>(j<16?a:b).includes((j%16).toString(16)))
 })
+// Offset the low hits from the kick where the original had no 808.
+let subs=['6e/6ae','2a/26a','26ae/26a','26ae/26be','','','2a/6e','26ae','3b/6e','','','','','','','','07/05','','','']
+if(subs[i]){
+let [a,b=a]=subs[i].split('/')
+p.a[10]=Array.from({length:32},(_,j)=>(j<16?a:b).includes((j%16).toString(16)))
+}
+p.v[10]=hip?94:78;p.v[11]=hip?57:53
+p.v[12]=71
+if(i===0||i===4){p.fx[3]=5;p.fx[5]=3;p.fx[8]=7}
+if(hip){
+if(kick===0)p.kick=i===12||i===15?5:6
+p.a[12]=p.a[12].map((on,j)=>on||p.a[2][j])
+p.v[12]=i===12||i===15?32:46
+}
 return p
 }
 for(let g=0;g<2;g++){
 let group=document.createElement('optgroup');group.label=g?'Hiphop':'Techno'
-starters.slice(g*10,g*10+10).forEach(([name],i)=>group.append(new Option(group.label+' · '+name,g*10+i)))
+starters.slice(g*10,g*10+10).forEach(([name],i)=>group.append(new Option(group.label+' · '+name+(g?' · 105 BPM':' · 125 BPM'),g*10+i)))
 starterChoice.append(group)
 }
 let starterRequest=0
@@ -1023,7 +1037,7 @@ historyLine=[]}
 beats[active]={title,p:structuredClone(P)};beatTitle.value=title;redraw(true)
 }
 function copyBeat(){beatTitle.value=(beatTitle.value.trim()||beats[active].title)+' kopia';saveBeat(false)}
-function openBeat(id){extraPage=false;showView('beat');stopBeat();old=P;let bpm=P.bpm,vol=P.vol;active=id;beatTitle.value=beats[id].title;P={...structuredClone(beats[id].p),bpm,vol};refresh();redraw();stateText.textContent='Redigerar '+beats[id].title}
+function openBeat(id){extraPage=false;showView('beat');stopBeat();old=P;let bpm=!line.length&&Number.isInteger(beats[id].p.starter)?beats[id].p.bpm:P.bpm,vol=P.vol;active=id;beatTitle.value=beats[id].title;P={...structuredClone(beats[id].p),bpm,vol};refresh();redraw();stateText.textContent='Redigerar '+beats[id].title}
 function downloadProject(){
 let link=document.createElement('a');link.download='DJ-Berra-projekt.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(workspace())],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
 function validBeat(p){return p&&Number.isInteger(p.n)&&p.n%16===0&&p.n>=16&&p.n<=2400&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&Array.isArray(p.fx)&&p.fx.length===10&&[p.v,p.a].every(a=>Array.isArray(a)&&[10,20].includes(a.length))&&p.v.length===p.a.length&&p.a.every(a=>Array.isArray(a)&&a.length===Math.max(32,p.n)&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<9&&Number.isInteger(p.k)&&p.k>=0&&p.k<12&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&(c.data.startsWith('@')?soundMap.has(c.data.slice(1)):atob(c.data).length%(c.bits===24?3:2)===0)&&(!c.right||(typeof c.right==='string'&&atob(c.right).length===atob(c.data).length))&&Number.isFinite(c.sync)&&Number.isFinite(c.pitch??1)&&(c.pitch??1)>=.5&&(c.pitch??1)<=2&&Number.isFinite(c.gain??1)&&(c.gain??1)>=0&&(c.gain??1)<=1))}
