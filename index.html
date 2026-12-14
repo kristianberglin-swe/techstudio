@@ -154,7 +154,7 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <section id=arr data-pane="song">
 <div class=bar id=libraryRow><h2>Mina beats</h2><i></i><button onclick="showView('beat')">＋ Skapa beat</button><button id=dragDrop draggable=true onclick="showView('drop')" title="Dra till tidslinjen eller klicka för att välja effekter">⠿ Drop</button></div>
 <div id=shelf></div>
-<div class=bar><h2>Låtbyggare</h2><b id=totalTime></b><i></i><button class=green id=songPlay onclick="playSong()">▶ Spela hela låten</button><button onclick="stopBeat()">■ Stopp</button><button id=songWav onclick="wav(true)">↓ Hela låten WAV</button></div>
+<div class=bar><h2>Låtbyggare</h2><b id=totalTime></b><i></i><button class=green id=songPlay onclick="playSong()">▶ Spela hela låten</button><button onclick="stopBeat()">■ Stopp</button><button title="Stereo · 24 bitar · 44,1 kHz" id=songWav onclick="wav(true)">↓ Hela låten WAV</button></div>
 <div class=bar id=toolsLine><button onclick="scaleLine(.7)">−</button><button onclick="scaleLine(1.45)">＋</button><button onclick="scaleLine(0)">Visa hela låten</button><button onclick="undoLine()" id=backLine>↶ Ångra</button><output id=lineInfo></output></div>
 <div id=timeline><div id=board></div></div>
 <div id=inspector class=bar><strong id=clipLabel>Välj ett klipp</strong>
@@ -170,7 +170,7 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 
 <section id=fx data-pane="fx"></section>
 <footer data-pane="beat">Klicka på rutorna för att skapa rytmen. Klicka på ett instrument för att tysta det. Mellanslag spelar eller pausar. <span id=msg></span></footer>
-<dialog id=files></dialog><dialog id=exp><h2>Exportera WAV</h2><p>Välj längd i takter, 4 slag per takt.</p><select id=bars><option>2</option><option selected>8</option><option>16</option><option>32</option><option>64</option></select> <button class=green onclick="wav()">Ladda ner</button> <button onclick="exp.close()">Avbryt</button></dialog>
+<dialog id=files></dialog><dialog id=exp><h2>Exportera WAV</h2><p>Stereo · 24 bitar · 44,1 kHz. Välj antal takter.</p><select id=bars><option>2</option><option selected>8</option><option>16</option><option>32</option><option>64</option></select> <button class=green onclick="wav()">Ladda ner</button> <button onclick="exp.close()">Avbryt</button></dialog>
 <aside id=guideBox hidden aria-label="Interaktiv guide">
 <div class=bar><select id=lessonMenu aria-label="Välj övning"></select><i></i><button onclick="closeLesson()" aria-label="Stäng guiden">Stäng ×</button></div>
 <progress id=progressGuide max=20></progress>
@@ -396,17 +396,36 @@ let d=buf.getChannelData(0).slice();if(buf.numberOfChannels>1){let right=buf.get
 sampleTitle.value=file.name.replace(/\.[^.]+$/, "").slice(0,45);analyse(d,buf.sampleRate);srcTempo.value=estimate;notice.textContent=file.name+' · '+buf.duration.toFixed(1)+' s';editor.hidden=false;let t=beatAt[0]||0;mark(t,t+240/estimate)}
 catch{notice.textContent='Kunde inte läsa ljudet. Prova en MP3 eller WAV.'}finally{audioPick.disabled=false;audioPick.value=''}}
 const soundCache=new Map()
-function loadClips(){clips=decodeParts(P)}function decodeParts(P){return (P.parts||[]).map(part=>{if(!part)return null;let a;if(part.data.startsWith('@')){let key=part.data.slice(1);if(!soundCache.has(key)){if(soundCache.size>=24)soundCache.delete(soundCache.keys().next().value);soundCache.set(key,renderSound(soundMap.get(key)))}a=soundCache.get(key)}else{let s=atob(part.data);a=new Int16Array(Uint8Array.from(s,c=>c.charCodeAt(0)).buffer)}return {a,sync:part.sync,pitch:part.pitch??1,gain:part.gain??1}})}
+function encode24(samples,from,to){
+let out=new Uint8Array((to-from)*3),s=''
+for(let i=from,k=0;i<to;i++){let x=Math.max(-8388608,Math.min(8388607,Math.round(samples[i]*8388608)))
+out[k++]=x;out[k++]=x>>8;out[k++]=x>>16}
+for(let i=0;i<out.length;i+=16384)s+=String.fromCharCode(...out.subarray(i,i+16384))
+return btoa(s)}
+function readPCM(data,bits){
+let raw=atob(data)
+if(bits!==24)return new Int16Array(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer)
+let out=new Float32Array(raw.length/3)
+for(let i=0,k=0;i<out.length;i++){let x=raw.charCodeAt(k++)|(raw.charCodeAt(k++)<<8)|(raw.charCodeAt(k++)<<16);out[i]=(x<<8)/65536}
+return out}
+function stereoPart(buf,from,to){let left=buf.getChannelData(0),part={data:encode24(left,from,to),bits:24}
+if(buf.numberOfChannels>1)part.right=encode24(buf.getChannelData(1),from,to)
+return part}
+function previewBuffer(clip){let b=listenCtx.createBuffer(clip.right?2:1,clip.a.length,44100)
+b.copyToChannel(Float32Array.from(clip.a,v=>v/32768),0)
+if(clip.right)b.copyToChannel(Float32Array.from(clip.right,v=>v/32768),1)
+return b}
+function interp(w,i,f){
+if(f<1e-8)return w[i]
+let a=w[i-1]??w[i],b=w[i],c=w[i+1],d=w[i+2]??c
+return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))}
+function loadClips(){clips=decodeParts(P)}function decodeParts(P){return (P.parts||[]).map(part=>{if(!part)return null;let a;if(part.data.startsWith('@')){let key=part.data.slice(1);if(!soundCache.has(key)){if(soundCache.size>=24)soundCache.delete(soundCache.keys().next().value);soundCache.set(key,renderSound(soundMap.get(key)))}a=soundCache.get(key)}else{a=readPCM(part.data,part.bits)}return {a,right:part.right?readPCM(part.right,part.bits):null,sync:part.sync,pitch:part.pitch??1,gain:part.gain??1}})}
 function selectedSample(){
 if(!sourceAudio||endAt-startAt>60.00001){clipMsg.textContent='Välj högst 60 sekunder. Prova knappen 1 takt.';return}
 hush()
-let begin=Math.round(startAt*44100),end=Math.round(endAt*44100),l=sourceAudio.getChannelData(0),r=sourceAudio.getChannelData(sourceAudio.numberOfChannels>1?1:0)
-let a=new Int16Array(end-begin)
-for(let i=0;i<a.length;i++)a[i]=Math.max(-32767,Math.min(32767,Math.round((l[begin+i]+r[begin+i])*16383.5)))
-let bytes=new Uint8Array(a.buffer),s=''
-for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192))
+let begin=Math.round(startAt*44100),end=Math.round(endAt*44100)
 let title=sampleTitle.value.trim()||'Klipp '+clock(startAt)
-return {title,seconds:a.length/44100,part:{data:btoa(s),sync:syncClip.checked?Math.max(40,Math.min(300,+srcTempo.value||125)):0}}
+return {title,seconds:(end-begin)/44100,part:{...stereoPart(sourceAudio,begin,end),sync:syncClip.checked?Math.max(40,Math.min(300,+srcTempo.value||125)):0}}
 }
 function assignClip(slot){
 let item=selectedSample();if(!item)return
@@ -416,7 +435,7 @@ function sampleBeat(item){
 let p=structuredClone(P),duration=item.seconds*(item.part.sync||p.bpm)/240
 p.n=Math.min(2400,16*Math.max(1,Math.ceil(duration-.001)))
 p.a=Array.from({length:20},()=>Array(Math.max(32,p.n)).fill(false));p.a[8][0]=true
-p.mute=[];p.parts=[item.part];p.fx=[100,0,0,0,0,0,0,0,0,0];p.raw=0;p.v[8]=90
+p.mute=[];p.parts=[item.part];p.fx=[100,0,0,0,0,0,0,0,0,0];p.raw=0;p.v[8]=100
 return p
 }
 function sendSample(toLine,item=selectedSample(),at=null){
@@ -450,8 +469,7 @@ try{await sampleDB('add',item);clipMsg.textContent='Sparat i Mitt samplebibliote
 catch{clipMsg.textContent='Kunde inte spara. Kontrollera ledigt utrymme och att webbläsaren tillåter lagring.'}}
 async function listenSample(item){
 hush();stopBeat();listenCtx??=new AudioContext();await listenCtx.resume()
-let clip=decodeParts({parts:[item.part]})[0],buf=listenCtx.createBuffer(1,clip.a.length,44100)
-buf.copyToChannel(Float32Array.from(clip.a,v=>v/32768),0)
+let clip=decodeParts({parts:[item.part]})[0],buf=previewBuffer(clip)
 preview=listenCtx.createBufferSource();preview.buffer=buf;preview.playbackRate.value=item.part.sync?P.bpm/item.part.sync:1
 let gain=listenCtx.createGain();gain.gain.value=.65;preview.connect(gain).connect(listenCtx.destination);preview.start()}
 let libraryRevision=0
@@ -472,8 +490,8 @@ personal=own;let selectedPack=soundPack.value;soundPack.replaceChildren(new Opti
 }catch{sampleStatus.textContent='Samplebiblioteket behöver lokal lagring i webbläsaren.'}}
 preset(0)
 function live(){return P}function liveClips(){return clips}function engine(r){
-let t=Array(20).fill(1000),ph=Array(20).fill(0),j=-1,left=0,noise=0,lp=0,d=new Float32Array(r),rev=new Float32Array(Math.round(.079*r)),pos=0,f=55,lead=220,seed=723,low=0,held=0,count=0,dc=0,peak=0
-return {reset(first=0,pattern){j=first-1;left=0;t.fill(1000);if(first&&pattern){for(let z=8;z<=9;z++){let prev=pattern.a[z].lastIndexOf(true,first-1);if(prev>=0)t[z]=(first-prev)*15/pattern.bpm}}d.fill(0);rev.fill(0);lp=low=held=count=dc=peak=0;seed=723},get step(){return j},sample(P=live(),clips=liveClips()){
+let t=Array(20).fill(1000),ph=Array(20).fill(0),j=-1,left=0,noise=0,leftFX=channelFX(r),rightFX=channelFX(r),f=55,lead=220,seed=723,peak=0
+return {reset(first=0,pattern){j=first-1;left=0;t.fill(1000);if(first&&pattern){for(let z=8;z<=9;z++){let prev=pattern.a[z].lastIndexOf(true,first-1);if(prev>=0)t[z]=(first-prev)*15/pattern.bpm}}leftFX.clear();rightFX.clear();peak=0;seed=723},get step(){return j},sample(P=live(),clips=liveClips()){
 let dur=r*15/P.bpm
 if(left--<=0){j=(j+1)%P.n;left+=dur*(1+(j%2?-1:1)*P.fx[4]*.003)
 for(let i=0;i<P.a.length;i++)if(P.a[i][j]){t[i]=ph[i]=0;if(i===6)f=55*2**([0,0,3,0,7,0,12,3,0,0,7,0,3,0,-2,7][j%16]/12);if(i===7)lead=j%4?329.63:220}}
@@ -502,16 +520,27 @@ case 6:y=.7*sin(u*f+(P.k===1||P.k===7?5:2)*ex(-24*a)*sin(u*f*2))*ex(-17*a);break
 case 7:y=.29*(sin(u*lead)+sin(u*lead*1.005)+sin(u*lead*1.5))*ex(-6*a)*(1-ex(-150*a))}
 if((i===1||i>=6)&&!P.mute[0])y*=1-F[9]*.01*P.v[0]/100*ex(-17*t[0])
 x+=y*P.v[i]/100}
+let clipL=0,clipR=0
 for(let z=0;z<2;z++){
 let clip=clips[z],i=8+z,a=t[i];t[i]+=1/r;if(!clip||P.mute[i])continue
 let offset=a*44100*clip.pitch*(clip.sync?P.bpm/clip.sync:1),index=Math.floor(offset),w=clip.a
-if(index<w.length-1)x+=(w[index]+(w[index+1]-w[index])*(offset-index))/32768*clip.gain*P.v[i]/100*Math.min(1,offset/44,(w.length-offset)/150)}
+if(index<w.length-1){let gain=clip.gain*P.v[i]/3276800*Math.min(1,offset/44,(w.length-offset)/150)
+let l=interp(w,index,offset-index)*gain;clipL+=l;clipR+=clip.right?interp(clip.right,index,offset-index)*gain:l}}
 for(let i=10;i<P.a.length;i++){
 let a=t[i];if(a>=2)continue;t[i]+=1/r;if(P.mute[i])continue
 let duck=i<12&&!P.mute[0]?1-F[9]*.01*P.v[0]/100*Math.exp(-17*t[0]):1
 x+=extraSound(i,a,P.bpm,n)*P.v[i]*.01*duck}
+let outL=leftFX(x+clipL,F,B,dur),right=rightFX(x+clipR,F,B,dur)
+peak=Math.max(Math.abs(outL),Math.abs(right),peak*(1-12/r))
+let scale=P.vol*.0095/Math.max(1,peak)
+this.right=right*scale
+return outL*scale}}}
+function channelFX(r){
+let d=new Float32Array(r),rev=new Float32Array(Math.round(.079*r)),lp=0,low=0,pos=0,held=0,count=0,dc=0
+function process(x,F,B,dur){
+if(B===0&&F[0]===100&&!F[1]&&!F[2]&&!F[3]&&!F[5]&&!F[6]&&!F[7]&&!F[8])return x
 let m=pos%r,q=pos%rev.length,z=d[(m+r-Math.round(dur*3))%r],w=rev[q];d[m]=x+.39*z;rev[q]=.5*x+.68*w;pos++
-x+=z*P.fx[2]*.006+w*P.fx[1]*.009;lp+=(x-lp)*(.016+.98*(P.fx[0]/100)**2);low+=(lp-low)*(790/r)
+x+=z*F[2]*.006+w*F[1]*.009;lp+=(x-lp)*(.016+.98*(F[0]/100)**2);low+=(lp-low)*(790/r)
 let v=lp+low*(F[7]*.012+B*.65),drive=F[5]*.01
 v+=drive*(Math.max(-1,Math.min(1,v*(3+B*4)))-v)
 let crush=F[6]*.01
@@ -520,8 +549,10 @@ let sat=F[8]*.01
 v+=sat*(Math.tanh(v*2.7+.18)-.178-v)
 dc+=(v-dc)*95/r
 v=Math.tanh((v-dc)*(1+F[3]*.035+B*2.5))*(1.12-.22*B)
-peak=Math.max(Math.abs(v),peak*(1-12/r))
-return v*P.vol*.0095/Math.max(1,peak)}}}
+
+return v}
+process.clear=()=>{d.fill(0);rev.fill(0);lp=low=pos=held=count=dc=0}
+return process}
 let g=document.querySelector('canvas').getContext('2d'),samples=new Float32Array(600)
 function paint(){g.clearRect(0,0,600,90);g.strokeStyle='#bcfa49';g.lineWidth=2;g.beginPath();for(let i=0;i<600;i++)g.lineTo(i,45+(run?samples[i]*44:Math.sin(i*.22)*Math.cos(i*.032)*32*Math.sin(i*.00524)));g.stroke()
 if(mode&&E.done){stopBeat();return}
@@ -529,7 +560,7 @@ if(mode==='drop'){dropCursor.style.display='block';dropCursor.style.left=100*E.b
 if(mode){positionText.textContent=E.label;if(mode==='song')placeHead(E.bar,true)}
 let j=run&&!mode?E.step:-1;if(j!==shown){shown=j;[...grid.children].forEach((el,k)=>el.classList.toggle('now',j>=bank&&k%18===j-bank+1))}if(run)requestAnimationFrame(paint)}
 paint()
-async function initSound(){if(!ctx){ctx=new AudioContext();E=engine(ctx.sampleRate);node=ctx.createScriptProcessor(1024,0,1);node.onaudioprocess=e=>{let b=e.outputBuffer.getChannelData(0);if(run){for(let i=0;i<b.length;i++)b[i]=E.sample();samples.set(b.subarray(0,600))}else b.fill(0)};node.connect(ctx.destination)}await ctx.resume()}async function toggle(){await initSound();run=!run;if(mode==='song')songPlay.textContent=run?'Ⅱ Pausa låten':'▶ Fortsätt låten';play.textContent=run?'Ⅱ Paus':'▶ Spela';if(run)paint()}
+async function initSound(){if(!ctx){ctx=new AudioContext();E=engine(ctx.sampleRate);node=ctx.createScriptProcessor(2048,0,2);node.onaudioprocess=e=>{let b=e.outputBuffer.getChannelData(0),right=e.outputBuffer.getChannelData(1);if(run){for(let i=0;i<b.length;i++){b[i]=E.sample();right[i]=E.right}samples.set(b.subarray(0,600))}else{b.fill(0);right.fill(0)}};node.connect(ctx.destination)}await ctx.resume()}async function toggle(){await initSound();run=!run;if(mode==='song')songPlay.textContent=run?'Ⅱ Pausa låten':'▶ Fortsätt låten';play.textContent=run?'Ⅱ Paus':'▶ Spela';if(run)paint()}
 function stopBeat(){stopSound();dropCursor.style.display="none";tryDrop.textContent="▶ Förhandslyssna";cue=0;placeHead(0);songPlay.textContent='▶ Spela hela låten';run=false;mode='';positionText.textContent='';for(let el of timeline.children)el.classList.remove('current');if(ctx)E=engine(ctx.sampleRate);play.textContent='▶ Spela';paint()}
 onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();toggle()}}
 function projects(save=false){let db=JSON.parse(localStorage.berra||'[]');files.innerHTML='<h2>'+(save?'Spara projekt':'Mina projekt')+'</h2><p>Sparas i den här webbläsaren.</p>'
@@ -539,11 +570,12 @@ else{if(!db.length)files.append('Inga sparade projekt ännu. ');db.forEach(([s,p
 btn(files,'Stäng',()=>files.close());files.showModal()}
 async function wav(song=false){if(busy)return;hush();stopBeat();let r=44100,e=song?arrangement(r):engine(r),n=song?e.length:Math.round(+bars.value*240*r/P.bpm),bpm=P.bpm,level=P.vol
 if(n>r*1800)return alert('Exportera högst 30 minuter åt gången.')
-busy=true;songWav.disabled=true;let buf=new ArrayBuffer(44+n*2),v=new DataView(buf)
+busy=true;songWav.disabled=true;let buf=new ArrayBuffer(44+n*6),v=new DataView(buf)
 function str(i,s){[...s].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)))}
-str(0,'RIFF');str(8,'WAVEfmt ');str(36,'data');for(let [k,x] of [[4,36+n*2],[16,16],[24,r],[28,r*2],[40,n*2]])v.setUint32(k,x,true)
-for(let [k,x] of [[20,1],[22,1],[32,2],[34,16]])v.setUint16(k,x,true)
-for(let i=0;i<n;i++){if(song&&i%176400===0){songWav.textContent='Exporterar '+Math.round(i/n*100)+' %';await new Promise(ok=>setTimeout(ok,1))}v.setInt16(44+2*i,(song?e.sample(level):e.sample())*32767*Math.min(1,(n-i)/200),true)}
+str(0,'RIFF');str(8,'WAVEfmt ');str(36,'data');for(let [k,x] of [[4,36+n*6],[16,16],[24,r],[28,r*6],[40,n*6]])v.setUint32(k,x,true)
+for(let [k,x] of [[20,1],[22,2],[32,6],[34,24]])v.setUint16(k,x,true)
+function put(i,x){let value=Math.max(-8388608,Math.min(8388607,Math.round(x*8388608)));v.setUint8(i,value);v.setUint8(i+1,value>>8);v.setUint8(i+2,value>>16)}
+for(let i=0;i<n;i++){if(song&&i%176400===0){songWav.textContent='Exporterar '+Math.round(i/n*100)+' %';await new Promise(ok=>setTimeout(ok,1))}let l=song?e.sample(level):e.sample(),gain=Math.min(1,(n-i)/200);put(44+6*i,l*gain);put(47+6*i,e.right*gain)}
 busy=false;songWav.disabled=!line.length;songWav.textContent='↓ Hela låten WAV'
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));a.download='DJ-Berra-'+(song?'Lat-':'')+bpm+'bpm.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);exp.close()}
 let beats=[],line=[],active=-1,drag=null,busy=false
@@ -795,7 +827,7 @@ function copyBeat(){beatTitle.value=(beatTitle.value.trim()||beats[active].title
 function openBeat(id){extraPage=false;showView('beat');stopBeat();old=P;let bpm=P.bpm,vol=P.vol;active=id;beatTitle.value=beats[id].title;P={...structuredClone(beats[id].p),bpm,vol};refresh();redraw();stateText.textContent='Redigerar '+beats[id].title}
 function downloadProject(){
 let link=document.createElement('a');link.download='DJ-Berra-projekt.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(workspace())],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
-function validBeat(p){return p&&Number.isInteger(p.n)&&p.n%16===0&&p.n>=16&&p.n<=2400&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&Array.isArray(p.fx)&&p.fx.length===10&&[p.v,p.a].every(a=>Array.isArray(a)&&[10,20].includes(a.length))&&p.v.length===p.a.length&&p.a.every(a=>Array.isArray(a)&&a.length===Math.max(32,p.n)&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<9&&Number.isInteger(p.k)&&p.k>=0&&p.k<12&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&(c.data.startsWith('@')?soundMap.has(c.data.slice(1)):atob(c.data).length%2===0)&&Number.isFinite(c.sync)&&Number.isFinite(c.pitch??1)&&(c.pitch??1)>=.5&&(c.pitch??1)<=2&&Number.isFinite(c.gain??1)&&(c.gain??1)>=0&&(c.gain??1)<=1))}
+function validBeat(p){return p&&Number.isInteger(p.n)&&p.n%16===0&&p.n>=16&&p.n<=2400&&Number.isFinite(p.bpm)&&p.bpm>=80&&p.bpm<=190&&Array.isArray(p.fx)&&p.fx.length===10&&[p.v,p.a].every(a=>Array.isArray(a)&&[10,20].includes(a.length))&&p.v.length===p.a.length&&p.a.every(a=>Array.isArray(a)&&a.length===Math.max(32,p.n)&&a.every(x=>typeof x==='boolean'))&&[...p.v,...p.fx,p.raw,p.vol].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Number.isInteger(p.kick)&&p.kick>=0&&p.kick<9&&Number.isInteger(p.k)&&p.k>=0&&p.k<12&&Array.isArray(p.mute)&&Array.isArray(p.parts)&&p.parts.length<=2&&p.parts.every(c=>!c||(typeof c.data==='string'&&(c.data.startsWith('@')?soundMap.has(c.data.slice(1)):atob(c.data).length%(c.bits===24?3:2)===0)&&(!c.right||(typeof c.right==='string'&&atob(c.right).length===atob(c.data).length))&&Number.isFinite(c.sync)&&Number.isFinite(c.pitch??1)&&(c.pitch??1)>=.5&&(c.pitch??1)<=2&&Number.isFinite(c.gain??1)&&(c.gain??1)>=0&&(c.gain??1)<=1))}
 function restore(w){
 if(!Array.isArray(w.beats)||!w.beats.every(b=>typeof b.title==='string'&&validBeat(b.p))||!Array.isArray(w.line)||!w.line.every(r=>Number.isInteger(r.id)&&w.beats[r.id]&&Number.isInteger(r.count)&&r.count>0&&r.count<=128&&(!r.drop||([4,8,16].includes(r.drop.bars)&&Number.isInteger(r.drop.mask)&&r.drop.mask>=0&&r.drop.mask<256&&Number.isFinite(r.drop.level)&&r.drop.level>=0&&r.drop.level<=100)))||!validBeat(w.editor))throw Error()
 stopBeat();selected=-1;historyLine=[];beats=w.beats;line=w.line;active=Number.isInteger(w.active)&&beats[w.active]?w.active:-1;beatTitle.value=beats[active]?.title||'';P=w.editor;old=null;refresh();redraw(true)}
@@ -803,20 +835,22 @@ projectPick.onchange=async()=>{try{let w=JSON.parse(await projectPick.files[0].t
 function arrangement(rate,id,from=0,demo=null){
 let bpm=P.bpm,unit=240*rate/bpm,rows=demo?[demo.row]:id===undefined?line:[{id,count:1,start:0,track:0,gain:100}],cache=new Map()
 let plan=rows.map(row=>{let b=demo?.b||beats[row.id];if(!cache.has(b))cache.set(b,decodeParts(b.p));let intro=row.drop?{...b.p,bpm,mute:Array.from({length:20},(_,i)=>[0,1,6,10,11].includes(i)||b.p.mute[i])}:null
-return {intro,process:row.drop?buildFX(rate,unit,row.drop):null,hit:Math.round((row.start+(row.drop?.bars||0))*unit),p:{...b.p,bpm},title:b.title,clips:cache.get(b),start:Math.round(row.start*unit),end:Math.round((row.start+barsOf(row,b))*unit),track:row.track,gain:row.gain/100,up:Math.max(48,(row.fadeIn||0)*unit),down:Math.max(128,(row.fadeOut||0)*unit)}}).sort((a,b)=>a.start-b.start)
+return {intro,processR:row.drop?buildFX(rate,unit,row.drop):null,process:row.drop?buildFX(rate,unit,row.drop):null,hit:Math.round((row.start+(row.drop?.bars||0))*unit),p:{...b.p,bpm},title:b.title,clips:cache.get(b),start:Math.round(row.start*unit),end:Math.round((row.start+barsOf(row,b))*unit),track:row.track,gain:row.gain/100,up:Math.max(48,(row.fadeIn||0)*unit),down:Math.max(128,(row.fadeOut||0)*unit)}}).sort((a,b)=>a.start-b.start)
 let length=plan.reduce((m,b)=>Math.max(m,b.end),0),pos=Math.round(from*unit),cursor=0,voices=Array.from({length:Math.max(...plan.map(b=>b.track))+1},()=>engine(rate)),playing=[]
 return {length,get done(){return pos>=length},get bar(){return pos/unit},get step(){return -1},get label(){return (playing.map(b=>b.title).join(' + ')||'Paus')+' · '+clock(pos/rate)+' / '+clock(length/rate)},sample(level=P.vol){
-if(pos>=length)return 0
+if(pos>=length){this.right=0;return 0}
 while(cursor<plan.length&&plan[cursor].start<=pos){let b=plan[cursor++];if(b.end<=pos)continue
 b.voice=voices[b.track];let step=Math.round((pos-b.start)/unit)*16%b.p.n;b.voice.reset(step,b.p,rate);playing.push(b)}
-let mix=0
+let mix=0,mixR=0
 for(let k=playing.length-1;k>=0;k--){let b=playing[k];if(pos>=b.end){playing.splice(k,1);continue}
 if(b.process&&pos===b.hit)b.voice.reset()
-let value
-if(b.process){let sound=pos<b.hit?b.intro:b.p;sound.vol=100;value=b.process(b.voice.sample(sound,b.clips),pos-b.start)*level/100}
-else{b.p.vol=level;value=b.voice.sample(b.p,b.clips)}
-mix+=b.gain*value*Math.min(1,(pos-b.start)/b.up,(b.end-pos)/b.down)}
-pos++;let cap=level*.0095;return Math.abs(mix)>cap*.8&&cap?Math.sign(mix)*cap*(.8+.2*Math.tanh((Math.abs(mix)/cap-.8)*5)):mix}}
+let value,valueR
+if(b.process){let sound=pos<b.hit?b.intro:b.p;sound.vol=100;value=b.process(b.voice.sample(sound,b.clips),pos-b.start)*level/100;valueR=b.processR(b.voice.right,pos-b.start)*level/100}
+else{b.p.vol=level;value=b.voice.sample(b.p,b.clips);valueR=b.voice.right}
+let gain=b.gain*Math.min(1,(pos-b.start)/b.up,(b.end-pos)/b.down);mix+=gain*value;mixR+=gain*valueR}
+pos++;let cap=level*.0095,top=Math.max(Math.abs(mix),Math.abs(mixR))
+let gain=top>cap*.8&&cap?cap*(.8+.2*Math.tanh((top/cap-.8)*5))/top:1
+this.right=mixR*gain;return mix*gain}}
 }
 async function playSong(id){if(mode==='song'&&id===undefined){await toggle();return}let from=id===undefined&&cue<songEnd()?cue:0;stopBeat();hush();await initSound();mode=id===undefined?'song':'preview';if(mode==='song')songPlay.textContent='Ⅱ Pausa låten';E=arrangement(ctx.sampleRate,id,from);run=true;play.textContent='Ⅱ Paus';paint()}
 setupDrop();try{let w=JSON.parse(localStorage.berraArrangement||'null');if(w?.large){bigArrangement().then(data=>{if(data&&!saveRevision&&!beats.length){beats=data.beats;line=data.line;redraw()}}).catch(()=>stateText.textContent='Kunde inte öppna tidslinjen.')}else if(w){beats=w.beats;line=w.line}}catch{}
@@ -895,7 +929,7 @@ if(!arr.hidden)renderLine()
 }
 function soundItem(entry){
 let factor=2**(+pitchSound.value/12),base=entry.own?entry.item.part:{data:'@'+entry.id,sync:125}
-let part={data:base.data,meta:base.meta,sync:syncSound.checked?Math.max(40,Math.min(300,+soundBpm.value||125)):0,pitch:factor,gain:+soundGain.value/100,name:entry.title}
+let part={...base,sync:syncSound.checked?Math.max(40,Math.min(300,+soundBpm.value||125)):0,pitch:factor,gain:+soundGain.value/100,name:entry.title}
 return {title:entry.title,seconds:entry.seconds/factor,part}
 }
 function selectSound(entry){
@@ -909,8 +943,7 @@ async function previewSound(entry){
 stopSound();selectSound(entry)
 listenCtx??=new AudioContext();await listenCtx.resume()
 if(entry!==chosen)return
-let clip=decodeParts({parts:[soundItem(entry).part]})[0],buf=listenCtx.createBuffer(1,clip.a.length,44100)
-buf.copyToChannel(Float32Array.from(clip.a,v=>v/32768),0)
+let clip=decodeParts({parts:[soundItem(entry).part]})[0],buf=previewBuffer(clip)
 soundNode=listenCtx.createBufferSource();soundNode.buffer=buf;bankAmp=listenCtx.createGain();applyKnobs()
 soundNode.connect(bankAmp).connect(listenCtx.destination);soundNode.start()
 }
@@ -1046,12 +1079,8 @@ async function storeAudio(bytes,name,pack,meta){
 decoderBank??=new OfflineAudioContext(1,1,44100)
 let buf=await decoderBank.decodeAudioData(bytes)
 if(buf.duration>60.0001)throw Error('Ljudet är längre än 60 s. Klipp det i Sampler.')
-let left=buf.getChannelData(0),right=buf.getChannelData(buf.numberOfChannels>1?1:0),data=new Int16Array(buf.length)
-for(let i=0;i<data.length;i++)data[i]=Math.max(-32767,Math.min(32767,Math.round((left[i]+right[i])*16383.5)))
-let b=new Uint8Array(data.buffer),raw=''
-for(let i=0;i<b.length;i+=8192)raw+=String.fromCharCode(...b.subarray(i,i+8192))
 let tempo=Number(name.match(/(\d{2,3})[ _-]*bpm/i)?.[1])||0
-await sampleDB('add',{title:name.replace(/\.(wav|mp3)$/i,''),seconds:buf.duration,pack,category:classify(name+' '+pack),part:{data:btoa(raw),sync:tempo>=40&&tempo<=300?tempo:0,meta}})}
+await sampleDB('add',{title:name.replace(/\.(wav|mp3)$/i,''),seconds:buf.duration,pack,category:classify(name+' '+pack),part:{...stereoPart(buf,0,buf.length),sync:tempo>=40&&tempo<=300?tempo:0,meta}})}
 async function importSounds(input){
 let inputs=Array.from(input.files);input.value=''
 soundZip.disabled=soundFiles.disabled=soundFolder.disabled=true
