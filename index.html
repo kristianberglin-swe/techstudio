@@ -113,7 +113,7 @@ button,select{padding:8px 12px}#dock{position:sticky;top:0;background:#11141cf7;
 <header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button id=soundsOpen aria-expanded=false>♫ SOUNDS</button><button id=guideStart>▷ Starta guide</button><button onclick="projects()">Projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
 <div id=dock><nav id=tabs aria-label="Studio"><button data-view="beat">Beat</button><button data-view="song">Låt</button><button data-view="fx">Effekter</button><button data-view="sample">Sampler</button><button data-view="drop">Drop Builder</button></nav>
 <section id=transport><button class=green id=play onclick="toggle()">▶ Spela</button><button onclick="hush();stopBeat()" aria-label=Stopp style="font-size:22px">■</button><label><input id=tempo type=number min=80 max=190 value=125 onchange="this.value=P.bpm=Math.max(80,Math.min(190,+this.value));stopBeat();redraw()"><b>BPM</b></label><canvas width=600 height=90></canvas><label><b>MASTER</b><input type=range id=vol oninput="P.vol=+this.value"></label></section>
-</div><section id=power data-pane="beat"><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option><option>Sub Hammer</option><option>Steel Punch</option><option>Earthquake</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label><small class="explanation">Mer Brutality ger en hårdare kick, tyngre bas och mer distorsion.</small></section><section id=sampler data-pane="sample"><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><small id=notice>Endast på din enhet</small>
+</div><section id=power data-pane="beat"><label><b>KICK</b><select id=kickChoice onchange="backup();P.kick=this.selectedIndex"><option>Deep Kick</option><option>Industrial Kick</option><option>Distorted Kick</option><option>Hardstyle Kick</option><option>Schranz Kick</option><option>Massive Rumble Kick</option><option>Sub Hammer</option><option>Steel Punch</option><option>Earthquake</option></select></label><label><b>BRUTALITY</b><input type=range id=raw oninput="P.raw=+this.value;amount.value=this.value+'%'"><output id=amount></output></label><small class="explanation">Mer Brutality ger en hårdare kick, tyngre bas och mer distorsion.</small></section><section id=sampler data-pane="sample"><h2>Sampler</h2><label class=pick>＋ Importera MP3 / WAV<input hidden id=audioPick type=file accept="audio/*"></label><label class=pick>＋ Importera film<input hidden id=filmPick type=file accept="video/*,.mov,.mp4,.webm"></label> <button id=micButton>● Spela in</button> <small role=status id=notice>Endast på din enhet</small>
 <div id=editor hidden>
 <div style="padding:14px;background:#11151e;border:1px solid #444d61;border-radius:12px;margin-bottom:16px">
 <div class=bar><b style="color:#bdff45">STEM SEPARATION · AI</b><select id=scopeAI aria-label="Område"><option>Markering</option><option>Hela låten</option></select><button class=green id=goAI onclick="separateAI()">Separera i fyra spår</button><button id=abortAI hidden onclick="parts=[];endWorker('Avbruten')">Avbryt</button></div>
@@ -125,6 +125,14 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <canvas id=overview width=1600 height=72></canvas><canvas id=detail width=1600 height=144></canvas>
 <div class=bar><label>Start (s)<input id=fromSec type=number step=.001 onchange="mark(+this.value,endAt)"></label><label>Slut (s)<input id=toSec type=number step=.001 onchange="mark(startAt,+this.value)"></label><output id=durationText></output>
 <button onclick="mark(startAt,startAt+60/srcTempo.value)">1 slag</button><button onclick="mark(startAt,startAt+240/srcTempo.value)">1 takt</button><button onclick="mark(startAt,startAt+480/srcTempo.value)">2 takter</button></div>
+<div class=bar><button onclick="trimVoice()">Ta bort tystnad</button>
+<label title="Dämpar lågt muller, diskant och svagt bakgrundsljud"><input id=speechFocus type=checkbox> Röstfokus</label>
+<label title="Justerar toppnivån för hela klippet"><input id=normalVoice type=checkbox> Normalisera</label>
+<label><input id=robotVoice type=checkbox> Robot Voice</label>
+<label title="Sänker tonhöjden och förlänger klippet"><input id=deepVoice type=checkbox> Deep Voice</label>
+<label><input id=voiceEcho type=checkbox> Eko</label>
+<button onclick="clearVoice()">Nollställ effekter</button></div>
+<small>Effekterna hörs när du lyssnar och följer med när du sparar. För att isolera en röst, välj Separera i fyra spår → Sång.</small>
 <div class=bar><button onclick="listen()">▶ Lyssna</button><button onclick="hush()">■ Stopp</button><label><input type=checkbox id=repeatClip checked> Loopa</label><i></i><button class=green onclick="assignClip(0)">Till klipp A</button><button class=green onclick="assignClip(1)">Till klipp B</button></div>
 <div id=sampleActions><input id=sampleTitle maxlength=45 placeholder="Namn på klippet" aria-label="Namn på klippet"><button class=green onclick="sendSample(true)">＋ Lägg direkt på tidslinjen</button><button onclick="sendSample(false)">Spara som eget beat</button><button onclick="archiveSample()">Spara i bibliotek</button></div><span aria-live=polite id=clipMsg>Välj 1 eller 2 takter för en jämn loop. Max 60 sekunder per klipp.</span></div>
 <details id=sampleBank><summary>Mitt samplebibliotek (<span id=sampleCount>0</span>)</summary>
@@ -287,7 +295,7 @@ function resetAI(){
 endWorker('');parts=[];stemList.selectedIndex=0;stemResults.hidden=true;masterTrack=null
 }
 function endWorker(message){
-worker?.terminate();worker=null;abortAI.hidden=true;goAI.disabled=false;audioPick.disabled=false;aiStatus.textContent=message
+worker?.terminate();worker=null;abortAI.hidden=true;busyInput(false);aiStatus.textContent=message
 }
 async function splitWorker(){
 let processor
@@ -319,7 +327,7 @@ if(sourceAudio!==masterTrack){stemList.selectedIndex=0;chooseStem()}
 let full=scopeAI.selectedIndex===1,first=full?0:Math.floor(startAt*44100),last=full?masterTrack.length:Math.floor(endAt*44100),size=last-first
 if(size<441){aiStatus.textContent='Välj ett längre klipp.';return}
 let step=235000,pad=11000,total=Math.ceil(size/step),i=0,begin,end
-parts=[];stemResults.hidden=true;goAI.disabled=true;audioPick.disabled=true;abortAI.hidden=false;aiStatus.textContent='Laddar ljudmotorn…'
+parts=[];stemResults.hidden=true;busyInput(true);abortAI.hidden=false;aiStatus.textContent='Laddar ljudmotorn…'
 function fail(reason){parts=[];endWorker('Kunde inte separera. Kontrollera internet och prova en kort markering i Chrome. '+reason)}
 function send(){
 begin=Math.max(0,first+i*step-pad);end=Math.min(masterTrack.length,first+Math.min(size,(i+1)*step)+pad)
@@ -388,13 +396,106 @@ detail.onpointerdown=e=>{anchor=point(e);detail.setPointerCapture(e.pointerId)}
 detail.onpointermove=e=>{if(detail.hasPointerCapture(e.pointerId)){let t=point(e);mark(Math.min(t,anchor),Math.max(t,anchor),false)}}
 detail.onpointerup=e=>{if(Math.abs(point(e)-anchor)<.01)jump(anchor)}
 function hush(){webPlayer.pause();stopSound();if(audition){audition.stop();audition=null}if(preview){preview.stop();preview=null}}
-async function listen(){hush();listenCtx??=new AudioContext();await listenCtx.resume();preview=listenCtx.createBufferSource();preview.buffer=sourceAudio;preview.loop=repeatClip.checked;preview.loopStart=startAt;preview.loopEnd=endAt;let gain=listenCtx.createGain();gain.gain.value=.65;preview.connect(gain).connect(listenCtx.destination);if(preview.loop)preview.start(0,startAt);else preview.start(0,startAt,endAt-startAt)}
-audioPick.onchange=async()=>{let file=audioPick.files[0];if(!file)return
-hush();audioPick.disabled=true;editor.hidden=true;notice.textContent='Analyserar ljudet lokalt…'
-try{resetAI();sourceAudio=null;let buf=await new OfflineAudioContext(1,1,44100).decodeAudioData(await file.arrayBuffer());masterTrack=sourceAudio=buf
+const voiceTools=[speechFocus,normalVoice,robotVoice,deepVoice,voiceEcho]
+function clearVoice(){hush();voiceTools.forEach(c=>c.checked=false)}
+voiceTools.forEach(c=>c.onchange=hush)
+function selectedAudio(){
+let a=Math.round(startAt*44100),b=Math.round(endAt*44100),n=b-a
+if(!voiceTools.some(c=>c.checked))return {buf:sourceAudio,a,b}
+let speed=deepVoice.checked?.8:1,len=Math.ceil(n/speed),delay=15876
+let size=len+(voiceEcho.checked?3*delay:0)
+if(size>2646000){clipMsg.textContent='Med effekterna blir klippet längre än 60 s. Korta markeringen.';return}
+let buf=new AudioBuffer({sampleRate:44100,length:size,numberOfChannels:Math.min(2,sourceAudio.numberOfChannels)}),peak=0
+for(let c=0;c<buf.numberOfChannels;c++){
+let src=sourceAudio.getChannelData(c),out=buf.getChannelData(c),low=0,mid=0,env=0
+for(let i=0;i<size;i++){
+let v=0
+if(i<len){
+let p=a+i*speed,j=Math.floor(p)
+v=src[j]+(src[Math.min(j+1,b-1)]-src[j])*(p-j)
+if(speechFocus.checked){low+=.018*(v-low);mid+=.46*(v-low-mid);env=Math.max(Math.abs(mid),env*.9996);v=mid*Math.min(1,env*85)}
+if(robotVoice.checked)v*=.22+.78*Math.sin(2*Math.PI*62*i/44100)
+v*=Math.min(1,i/110,(len-i)/110)
+}
+if(voiceEcho.checked&&i>=delay)v+=.38*out[i-delay]
+out[i]=v;peak=Math.max(peak,Math.abs(v))
+}}
+let gain=normalVoice.checked&&peak>.0001?.93/peak:1/Math.max(1,peak)
+for(let c=0;c<buf.numberOfChannels;c++){let d=buf.getChannelData(c);for(let i=0;i<size;i++)d[i]*=gain}
+return {buf,a:0,b:size}
+}
+function trimVoice(){
+hush()
+let a=Math.round(startAt*44100),b=Math.round(endAt*44100),first=b,last=a,peak=0
+for(let c=0;c<Math.min(2,sourceAudio.numberOfChannels);c++){
+let d=sourceAudio.getChannelData(c)
+for(let i=a;i<b;i++)peak=Math.max(peak,Math.abs(d[i]))
+}
+let threshold=Math.max(.001,peak*.035)
+for(let c=0;c<Math.min(2,sourceAudio.numberOfChannels);c++){
+let d=sourceAudio.getChannelData(c)
+for(let i=a;i<b;i++)if(Math.abs(d[i])>threshold){first=Math.min(first,i);break}
+for(let i=b-1;i>=a;i--)if(Math.abs(d[i])>threshold){last=Math.max(last,i);break}
+}
+if(last<=first){clipMsg.textContent='Ingen tydlig signal i markeringen.';return}
+mark(Math.max(startAt,first/44100-.04),Math.min(endAt,last/44100+.1))
+clipMsg.textContent='Tystnad i kanterna borttagen. Du kan finjustera markeringen.'
+}
+async function listen(){
+hush();let part=selectedAudio();if(!part)return
+listenCtx??=new AudioContext();await listenCtx.resume()
+preview=listenCtx.createBufferSource();preview.buffer=part.buf;preview.loop=repeatClip.checked;preview.loopStart=part.a/44100;preview.loopEnd=part.b/44100
+let gain=listenCtx.createGain();gain.gain.value=.65;preview.connect(gain).connect(listenCtx.destination)
+if(preview.loop)preview.start(0,preview.loopStart);else preview.start(0,preview.loopStart,(part.b-part.a)/44100)
+}
+function busyInput(on){audioPick.disabled=filmPick.disabled=micButton.disabled=goAI.disabled=on}
+async function loadMedia(file,name,voice){
+hush();stopBeat();resetAI();busyInput(true);notice.textContent='Läser ljudet lokalt…'
+try{
+let buf=await new OfflineAudioContext(1,1,44100).decodeAudioData(await file.arrayBuffer())
+if(buf.length<441)throw Error()
+masterTrack=sourceAudio=buf;clearVoice();clipMsg.textContent='Max 60 sekunder per klipp.'
+sampleTitle.value=name.replace(/\.[^.]+$/, "").slice(0,45)
+snap.checked=syncClip.checked=repeatClip.checked=!voice
+if(voice){estimate=125;beatAt=[]}else{
 let d=buf.getChannelData(0).slice();if(buf.numberOfChannels>1){let right=buf.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(d[i]+right[i])/2}
-sampleTitle.value=file.name.replace(/\.[^.]+$/, "").slice(0,45);analyse(d,buf.sampleRate);srcTempo.value=estimate;notice.textContent=file.name+' · '+buf.duration.toFixed(1)+' s';editor.hidden=false;let t=beatAt[0]||0;mark(t,t+240/estimate)}
-catch{notice.textContent='Kunde inte läsa ljudet. Prova en MP3 eller WAV.'}finally{audioPick.disabled=false;audioPick.value=''}}
+analyse(d,buf.sampleRate)}
+srcTempo.value=estimate;notice.textContent=name+' · '+buf.duration.toFixed(1)+' s';editor.hidden=false
+let t=beatAt[0]||0;mark(t,voice?Math.min(buf.duration,60):t+240/estimate)
+if(voice&&buf.duration>60)clipMsg.textContent='Första 60 s markerade. Klicka i översikten för att byta del.'
+}catch{masterTrack=sourceAudio;notice.textContent='Ljudet kunde inte läsas. Prova en kortare MP4 med AAC-ljud, WAV eller MP3.'}
+finally{busyInput(false)}
+}
+for(let picker of [filmPick,audioPick])picker.onchange=async()=>{let file=picker.files[0];if(!file)return
+picker.value='';await loadMedia(file,file.name,picker===filmPick||file.type.startsWith('video/'))}
+let recording=null,micPending=false
+function stopMic(){
+micPending=false
+if(recording&&recording.state!=='inactive'){micButton.disabled=true;recording.stop();recording.stream.getTracks().forEach(t=>t.stop())}
+}
+window.addEventListener('pagehide',stopMic)
+micButton.onclick=async()=>{
+if(recording){stopMic();return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){notice.textContent='Mikrofon saknas här. Öppna studion direkt i en modern webbläsare med HTTPS.';return}
+hush();stopBeat();busyInput(true);micPending=true;notice.textContent='Tillåt mikrofonen för att börja.'
+let stream,timer,limit
+try{
+stream=await navigator.mediaDevices.getUserMedia({audio:true})
+if(!micPending){stream.getTracks().forEach(t=>t.stop());busyInput(false);notice.textContent='Avbrutet';return}
+let rec=new MediaRecorder(stream),chunks=[],start=Date.now(),failed=false
+recording=rec
+rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+rec.onerror=()=>{failed=true;stopMic()}
+rec.onstop=()=>{
+clearInterval(timer);clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());recording=null;micPending=false;micButton.textContent='● Spela in'
+if(failed||!chunks.length){busyInput(false);notice.textContent='Ingen inspelning. Försök igen.';return}
+loadMedia(new Blob(chunks,{type:rec.mimeType}),'Inspelning '+new Date().toLocaleTimeString('sv-SE'),true)
+}
+rec.start();micButton.disabled=false;micButton.textContent='■ Stoppa inspelning'
+let tick=()=>notice.textContent='● Spelar in · '+Math.floor((Date.now()-start)/1000)+' / 60 s'
+tick();timer=setInterval(tick,250);limit=setTimeout(stopMic,60000)
+}catch{stream?.getTracks().forEach(t=>t.stop());micPending=false;recording=null;busyInput(false);notice.textContent='Kunde inte spela in. Kontrollera mikrofonbehörigheten i webbläsaren.'}
+}
 const soundCache=new Map()
 function encode24(samples,from,to){
 let out=new Uint8Array((to-from)*3),s=''
@@ -423,9 +524,9 @@ function loadClips(){clips=decodeParts(P)}function decodeParts(P){return (P.part
 function selectedSample(){
 if(!sourceAudio||endAt-startAt>60.00001){clipMsg.textContent='Välj högst 60 sekunder. Prova knappen 1 takt.';return}
 hush()
-let begin=Math.round(startAt*44100),end=Math.round(endAt*44100)
+let selection=selectedAudio();if(!selection)return;let {buf,a:begin,b:end}=selection
 let title=sampleTitle.value.trim()||'Klipp '+clock(startAt)
-return {title,seconds:(end-begin)/44100,part:{...stereoPart(sourceAudio,begin,end),sync:syncClip.checked?Math.max(40,Math.min(300,+srcTempo.value||125)):0}}
+return {title,seconds:(end-begin)/44100,part:{...stereoPart(buf,begin,end),sync:syncClip.checked?Math.max(40,Math.min(300,+srcTempo.value||125)):0}}
 }
 function assignClip(slot){
 let item=selectedSample();if(!item)return
@@ -1119,7 +1220,7 @@ function showView(view){
 document.querySelectorAll('[data-pane]').forEach(el=>el.hidden=el.dataset.pane!==view)
 tabs.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===view)))
 if(view==='song'){let prev=timeline.scrollLeft;renderLine();timeline.scrollLeft=prev}
-if(view!=='sample')hush()
+if(view!=='sample'){stopMic();hush()}
 window.scrollTo(0,0)
 }
 tabs.onclick=e=>{if(e.target.dataset.view)showView(e.target.dataset.view)}
