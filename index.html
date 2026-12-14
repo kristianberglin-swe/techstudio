@@ -142,7 +142,7 @@ Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för at
 <div id=sampleActions><input id=sampleTitle maxlength=45 placeholder="Namn på klippet" aria-label="Namn på klippet"><button class=green onclick="sendSample(true)">＋ Lägg direkt på tidslinjen</button><button onclick="sendSample(false)">Spara som eget beat</button><button onclick="archiveSample()">Spara i bibliotek</button></div><span aria-live=polite id=clipMsg>Välj 1 eller 2 takter för en jämn loop. Max 60 sekunder per klipp.</span></div>
 <details id=sampleBank><summary>Mitt samplebibliotek (<span id=sampleCount>0</span>)</summary>
 <p>Klipp sparas i den här webbläsaren och kan användas i flera låtar. Projektfiler innehåller de klipp som ingår i dina beats.</p><output id=sampleStatus></output><div id=sampleRows></div></details></section>
-<main data-pane="beat"><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option><option>Sub Attack</option><option>Rave Pressure</option><option>Earthquake</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
+<main data-pane="beat"><div class=bar style="margin-bottom:10px"><b style="color:#beff55">Färdiga beats</b><select id=starterChoice aria-label="Välj techno eller hiphop"></select><button id=starterHear>▶ Provlyssna</button><button class=green id=starterUse>Använd beat</button><small>Byter aktuellt beat. Spara dina ändringar först.</small></div><div class=bar><h2>Sequencer</h2><select id=quickBeat aria-label="Öppna sparat beat" onchange="if(this.value!=='')openBeat(+this.value)"><option value="">Öppna beat…</option></select><select id=styleList aria-label=Grundbeat onchange="preset(this.selectedIndex)"><option>Warehouse</option><option>Acid Techno</option><option>Hard Techno</option><option>Minimal</option><option>Dark Techno</option><option>Industrial Techno</option><option>Schranz</option><option>Acid Rave</option><option>Hardcore</option><option>Sub Attack</option><option>Rave Pressure</option><option>Earthquake</option></select><i></i><select id=len aria-label=Längd onchange="lengthSet(+this.value)"><option value=16>16 steg</option><option value=32>32 steg</option></select><button hidden id=page onclick="bank=(bank+16)%P.n;draw()">1–16</button><button onclick="change(1)">⚄ Slumpa</button><button onclick="change(0)">Rensa</button><button onclick="undoBeat()" aria-label=Ångra>↶ Ångra</button></div><div class=bar id=saveControls><span aria-live=polite id=stateText></span><input id=beatTitle maxlength=45 placeholder="Namn, t.ex. Intro"><button class=green onclick="saveBeat(false)">＋ Spara som nytt beat</button><button id=updateBeat onclick="saveBeat(true)">Uppdatera beat</button><button id=duplicate onclick="copyBeat()">Duplicera beat</button><button onclick="showView('song')">Till låten →</button></div>
 <div id=bankTabs><button id=baseBank onclick="choosePage(false)">Trummor & synth</button><button id=extraBank onclick="choosePage(true)">Bas & sirener</button><small id=soundHint></small></div><div id=scroll><div id=grid></div></div></main><div id=dropPanel data-pane="drop">
 <div class=bar><h2>⚡ Drop Builder</h2><i></i><output id=dropTime></output><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>
 <div class=bar>
@@ -277,7 +277,7 @@ document.querySelectorAll('.tipSwitch').forEach(b=>{b.textContent=hideTips?'Visa
 }
 function switchTips(){hideTips=!hideTips;syncTips();try{localStorage.berraHideTips=hideTips?'1':'0'}catch{}}
 const fxTips=["Dra åt vänster för ett dovare ljud. Dra åt höger för att höra mer av de ljusa tonerna, till exempel hi-haten.", "Ger ljudet rumsklang. Dra upp för att få klappen att hänga kvar som i en stor hall.", "Lägger till ekon i takt med musiken. Dra upp för att höra varje slag upprepas tydligare.", "Gör ljudet råare genom att pressa ihop ljudtopparna. Prova på en tung bastrumma.", "Försenar vartannat steg lite. Dra upp för en mer gungande rytm. Tempot är detsamma.", "Ger extra bett åt de starkaste ljuden. Dra upp för ett hårdare, skrapigare ljud.", "Gör ljudet grövre och mer digitalt. Höga värden ger ett knastrigt tv-spelsljud.", "Förstärker de låga tonerna. Dra upp lite i taget och lyssna på tyngden i basen.", "Ger ett fylligare, lätt förvrängt ljud. Prova när du vill ha en mjukare effekt än Distortion.", "Sänker bas och synth kort när kicken slår. Dra upp för mer pump. Kicken behöver vara på."]
-function refresh(){fillTracks(P);P.parts??=[];loadClips();while(P.a.length<10){P.a.push(Array(32).fill(false));P.v.push(65)}P.kick??=0;P.raw??=0;while(P.fx.length<10)P.fx.push(0);kickChoice.selectedIndex=P.kick;raw.value=P.raw;amount.value=P.raw+'%';bank=0;tempo.value=P.bpm;if(P.n>32&&!Array.from(len.options).some(o=>+o.value===P.n))len.add(new Option(P.n+' steg',P.n));len.value=P.n;vol.value=P.vol;styleList.selectedIndex=P.k;fx.innerHTML='<div class="explainBar"><h2>Effekter</h2><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>'+['Filter','Reverb','Delay','Distortion','Swing','Overdrive','Bitcrusher','Bass Boost','Saturation','Sidechain'].map((s,i)=>'<label>'+s+'<output>'+P.fx[i]+'%</output><input type=range value='+P.fx[i]+' oninput="P.fx['+i+']=+this.value;this.previousSibling.value=this.value+\'%\'"><small class="explanation">'+fxTips[i]+'</small></label>').join('');syncTips();draw()}
+function refresh(){fillTracks(P);P.parts??=[];loadClips();while(P.a.length<10){P.a.push(Array(32).fill(false));P.v.push(65)}P.kick??=0;P.raw??=0;while(P.fx.length<10)P.fx.push(0);kickChoice.selectedIndex=P.kick;raw.value=P.raw;amount.value=P.raw+'%';bank=0;tempo.value=P.bpm;if(P.n>32&&!Array.from(len.options).some(o=>+o.value===P.n))len.add(new Option(P.n+' steg',P.n));len.value=P.n;vol.value=P.vol;styleList.selectedIndex=Number.isInteger(P.starter)?-1:P.k;if(starters[P.starter])starterChoice.value=P.starter;fx.innerHTML='<div class="explainBar"><h2>Effekter</h2><button onclick="switchTips()" class="tipSwitch">Dölj förklaringar</button></div>'+['Filter','Reverb','Delay','Distortion','Swing','Overdrive','Bitcrusher','Bass Boost','Saturation','Sidechain'].map((s,i)=>'<label>'+s+'<output>'+P.fx[i]+'%</output><input type=range value='+P.fx[i]+' oninput="P.fx['+i+']=+this.value;this.previousSibling.value=this.value+\'%\'"><small class="explanation">'+fxTips[i]+'</small></label>').join('');syncTips();draw()}
 function backup(){old=structuredClone(P)}
 function undoBeat(){if(old){[P,old]=[old,P];refresh()}}
 function lengthSet(n){backup();P.a.forEach(a=>{let base=a.slice(0,P.n);a.length=Math.max(32,n);for(let i=P.n;i<a.length;i++)a[i]=!!base[i%base.length]});P.n=n;bank=0;draw()}
@@ -630,6 +630,63 @@ sampleRows.append(row)
 }
 personal=own;let selectedPack=soundPack.value;soundPack.replaceChildren(new Option('Alla paket',''));for(let name of new Set([...packNames,...own.map(x=>x.pack)]))soundPack.add(new Option(name,name));soundPack.value=selectedPack;if(!bankDrawer.hidden)filterSounds()
 }catch{sampleStatus.textContent='Samplebiblioteket behöver lokal lagring i webbläsaren.'}}
+// Kick, rumble, clap, closed/open hats, percussion, acid, synth, sub, Reese, tom, steel.
+// Hexadecimal steps, with / separating the second bar.
+const starters=[
+['Tunnel 01',5,42,0,'048c 26ae 4c 13579bdf 26ae 7b/37bf - 0/e - 2a'],
+['Acidvägen',2,33,6,'048c 6e 4c 23579bdf 26ae 7/f 02369be/03568ade'],
+['Stålverket',1,59,0,'048c/048cef 26ae 4ce 0123456789abcdef 2a 137bf - - - - 7d 39/3b'],
+['Dub Station',0,9,15,'048c - c 357bd/3579df 26ae 79 26ae 3b/6e'],
+['Submarine',6,28,0,'048c 6e 4c 13579bdf 26ae - - - 26ae/267ae - 3b'],
+['Tribal Run',0,22,18,'048c - 4c 23579adf 26ae 369b/359bf - - 2a - 07a 259/25d'],
+['Neon Rave',7,38,0,'048c 26ae 4c/4cef 13579bdf 26ae 7f 36be 025a/025e - 7f'],
+['Betong',4,67,0,'048c 13679bde 246ace 0123456789abcdef 26ae 37bf - 0/08 - - 7f'],
+['Broken Grid',2,26,10,'036ac/038bcf - 4c 025679adef 2ae 7d 06a/03b - - 6e'],
+['Midnight Pulse',8,37,5,'048c 26ae 4c 13579bdf 26ae 3b/37bf 136be 0/a 6e'],
+['Boom Bap',0,7,32,'06a/037a  - 4c 02468ace 6/e 3b - - 06a/03a'],
+['Trap 808',6,14,0,'06b/03ad - 8 02468ace/024678acdef e 7 - - 06b/03ad'],
+['Lo-fi Sunset',0,0,42,'079/069e - 4c 0268ae 6 3/b - 0a/3d 09'],
+['Drill Steps',7,18,8,'03a/06bf - 8/8e 0369cf/036789cf 2a 5b - - 03a/06b - d'],
+['West Coast',0,5,21,'036a/0369b - 4c 02468ace 2a 7f - 3b/6d 06a'],
+['Dusty Vinyl',0,3,48,'05a/057a - 4c 02368abe 6/e 39 - - 0a - 7/b'],
+['Night Drive',5,12,12,'07ac/05ac - 8 02468ace 6e 3d - 0/7 - 0ac/05a'],
+['Freestyle',1,8,24,'039b/069 - 4c 0268ae/024689ae 2e 7b - - 09/069 - - 3/d'],
+['Double Time',6,11,0,'05be/036a - 8 0123456789abcdef/012456789abcef 6e 37f - - 05b/036a'],
+['Street Cipher',0,15,28,'036b/03aef - 4c 02368ace a 7d - - 06b/03a - 3b/7f 6/e']
+]
+function starterPattern(i){
+let [title,kick,raw,swing,notes]=starters[i],hip=i>=10
+let p={k:0,starter:i,bpm:P.bpm,vol:P.vol,kick,raw,n:32,parts:[],mute:[],a:[],v:[],fx:[i===12||i===15?60:96,hip?5:12,i===3?39:7,hip?2:11,swing,hip?0:8,0,hip?22:17,11,hip?28:65]}
+fillTracks(p)
+p.v.splice(0,8,94,38,hip?82:59,hip?38:44,39,40,47,30)
+notes.split(/ +/).forEach((row,k)=>{
+let [a,b=a]=row.split('/')
+p.a[k<8?k:k+2]=Array.from({length:32},(_,j)=>(j<16?a:b).includes((j%16).toString(16)))
+})
+return p
+}
+for(let g=0;g<2;g++){
+let group=document.createElement('optgroup');group.label=g?'Hiphop':'Techno'
+starters.slice(g*10,g*10+10).forEach(([name],i)=>group.append(new Option(group.label+' · '+name,g*10+i)))
+starterChoice.append(group)
+}
+let starterRequest=0
+function cancelStarter(){starterRequest++;starterHear.textContent='▶ Provlyssna'}
+starterChoice.onchange=()=>{if(mode==='starter')stopBeat();else cancelStarter()}
+starterHear.onclick=async()=>{
+if(mode==='starter'){stopBeat();return}
+hush();stopBeat();let request=++starterRequest,p=starterPattern(+starterChoice.value)
+await initSound();if(request!==starterRequest)return
+let voice=engine(ctx.sampleRate),empty=[]
+E={label:starterChoice.selectedOptions[0].textContent,sample(){p.vol=P.vol;let x=voice.sample(p,empty);this.right=voice.right;return x}}
+mode='starter';run=true;starterHear.textContent='■ Stoppa';play.textContent='Ⅱ Paus';paint()
+}
+starterUse.onclick=()=>{
+let i=+starterChoice.value
+hush();stopBeat();old=P;P=starterPattern(i);active=-1;extraPage=false
+beatTitle.value=starters[i][0];refresh();redraw()
+stateText.textContent='Redigera mallen och välj Spara som nytt beat.'
+}
 preset(0)
 function live(){return P}function liveClips(){return clips}function engine(r){
 let t=Array(20).fill(1000),ph=Array(20).fill(0),j=-1,left=0,noise=0,leftFX=channelFX(r),rightFX=channelFX(r),f=55,lead=220,seed=723,peak=0
@@ -703,7 +760,7 @@ if(mode){positionText.textContent=E.label;if(mode==='song')placeHead(E.bar,true)
 let j=run&&!mode?E.step:-1;if(j!==shown){shown=j;[...grid.children].forEach((el,k)=>el.classList.toggle('now',j>=bank&&k%18===j-bank+1))}if(run)requestAnimationFrame(paint)}
 paint()
 async function initSound(){if(!ctx){ctx=new AudioContext();E=engine(ctx.sampleRate);node=ctx.createScriptProcessor(2048,0,2);node.onaudioprocess=e=>{let b=e.outputBuffer.getChannelData(0),right=e.outputBuffer.getChannelData(1);if(run){for(let i=0;i<b.length;i++){b[i]=E.sample();right[i]=E.right}samples.set(b.subarray(0,600))}else{b.fill(0);right.fill(0)}};node.connect(ctx.destination)}await ctx.resume()}async function toggle(){await initSound();run=!run;if(mode==='song')songPlay.textContent=run?'Ⅱ Pausa låten':'▶ Fortsätt låten';play.textContent=run?'Ⅱ Paus':'▶ Spela';if(run)paint()}
-function stopBeat(){stopSound();dropCursor.style.display="none";tryDrop.textContent="▶ Förhandslyssna";cue=0;placeHead(0);songPlay.textContent='▶ Spela hela låten';run=false;mode='';positionText.textContent='';for(let el of timeline.children)el.classList.remove('current');if(ctx)E=engine(ctx.sampleRate);play.textContent='▶ Spela';paint()}
+function stopBeat(){cancelStarter();stopSound();dropCursor.style.display="none";tryDrop.textContent="▶ Förhandslyssna";cue=0;placeHead(0);songPlay.textContent='▶ Spela hela låten';run=false;mode='';positionText.textContent='';for(let el of timeline.children)el.classList.remove('current');if(ctx)E=engine(ctx.sampleRate);play.textContent='▶ Spela';paint()}
 onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();toggle()}}
 function projects(save=false){let db=JSON.parse(localStorage.berra||'[]');files.innerHTML='<h2>'+(save?'Spara projekt':'Mina projekt')+'</h2><p>Sparas i den här webbläsaren.</p>'
 function btn(parent,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;parent.append(b)}
@@ -1258,6 +1315,7 @@ tutorialReady()
 listSamples()
 
 function showView(view){
+if(mode==='starter'&&view!=='beat')stopBeat()
 document.querySelectorAll('[data-pane]').forEach(el=>el.hidden=el.dataset.pane!==view)
 tabs.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===view)))
 if(view==='song'){let prev=timeline.scrollLeft;renderLine();timeline.scrollLeft=prev}
