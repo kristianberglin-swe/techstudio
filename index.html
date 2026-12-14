@@ -109,6 +109,11 @@ button,select{padding:8px 12px}#dock{position:sticky;top:0;background:#11141cf7;
 #bankDrawer a,.sampleRow a{color:#a7d6ff}#remoteStatus{font-size:12px;text-align:left;overflow-wrap:anywhere}
 #remoteUrl{padding:9px;color:white;background:#10131a;border:1px solid #45516a;border-radius:6px}
 #linksBox summary{cursor:pointer;color:#beff55;padding:5px 0}#bankDrawer #originText{overflow-wrap:anywhere}#bankDrawer #editSound .bankRow:has(#soundGain) label{flex:1}
+#editor .waveBox{position:relative;margin:10px 0}
+#editor .waveBox canvas{margin:0}
+.waveHead{position:absolute;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#ff436a;box-shadow:0 0 0 1px #200614,0 0 7px #ff436a;pointer-events:none}
+.waveHead:before{content:"";position:absolute;top:0;left:-5px;border:7px solid transparent;border-top:10px solid #ff436a}
+#filePosition{font:bold 15px monospace;color:#ff91ab}
 </style>
 <header><svg viewBox="0 0 48 48"><path d="M4 19v10M14 9v30M24 2v44M34 12v24M44 18v12"/></svg><strong>DJ BERRA<small>TECHNO STUDIO</small></strong><i></i><button id=soundsOpen aria-expanded=false>♫ SOUNDS</button><button id=guideStart>▷ Starta guide</button><button onclick="projects()">Projekt</button><button onclick="projects(true)">Spara projekt</button><button class=green onclick="exp.showModal()">↓ Beat WAV</button></header>
 <div id=dock><nav id=tabs aria-label="Studio"><button data-view="beat">Beat</button><button data-view="song">Låt</button><button data-view="fx">Effekter</button><button data-view="sample">Sampler</button><button data-view="drop">Drop Builder</button></nav>
@@ -122,7 +127,7 @@ button,select{padding:8px 12px}#dock{position:sticky;top:0;background:#11141cf7;
 <div id=stemResults hidden><p><select id=stemList aria-label="Lyssna på spår" onchange="chooseStem()"><option>Original</option><option>Trummor</option><option>Bas</option><option>Sång</option><option>Övriga instrument</option></select> <button id=saveStem onclick="exportStem()">↓ Hämta spår som WAV</button></p>Vågformen visar valt spår. Spara hela spåret som WAV eller välj upp till 60 sekunder till klipp A eller B. Ny separation använder originalet.</div></div>
 <div class=bar><label>Uppskattat BPM <input type=number id=srcTempo min=40 max=300 onchange="this.value=Math.max(40,Math.min(300,+this.value||125))"></label><label><input id=snap type=checkbox checked> Fäst vid slag</label><label><input id=syncClip type=checkbox checked> Synka tempo (ändrar tonhöjd)</label></div>
 Klicka i översikten för att hoppa i låten. Dra i den nedre vågformen för att välja ett klipp.
-<canvas id=overview width=1600 height=72></canvas><canvas id=detail width=1600 height=144></canvas>
+<div>Position i filen &nbsp;<span id=filePosition></span></div><div class=waveBox><canvas id=overview width=1600 height=72></canvas><span class=waveHead id=fullHead hidden></span></div><div class=waveBox><canvas id=detail width=1600 height=144></canvas><span class=waveHead id=zoomHead hidden></span></div>
 <div class=bar><label>Start (s)<input id=fromSec type=number step=.001 onchange="mark(+this.value,endAt)"></label><label>Slut (s)<input id=toSec type=number step=.001 onchange="mark(startAt,+this.value)"></label><output id=durationText></output>
 <button onclick="mark(startAt,startAt+60/srcTempo.value)">1 slag</button><button onclick="mark(startAt,startAt+240/srcTempo.value)">1 takt</button><button onclick="mark(startAt,startAt+480/srcTempo.value)">2 takter</button></div>
 <div class=bar><button onclick="trimVoice()">Ta bort tystnad</button>
@@ -383,19 +388,53 @@ for(let i=0;i<w;i++){let p=Math.floor((a+i*(b-a)/w)*r),l=Math.max(1,Math.floor((
 for(let k=p;k<p+l&&k<d.length;k+=Math.max(1,l>>6))m=Math.max(m,Math.abs(d[k]))
 g.fillStyle=p/r>=startAt&&p/r<endAt?'#bcfa49':'#7aaed8';g.fillRect(i,h/2-m*h*.48,1,1+m*h*.96)}
 g.fillStyle='#ff995e';for(let t of [startAt,endAt])g.fillRect((t-a)*w/(b-a),0,3,h)}
+let following=null,headFrame=0
+function fileTime(t){
+let h=Math.round(t*100),pad=x=>String(x).padStart(2,'0')
+return pad(Math.floor(h/6000))+':'+pad(Math.floor(h/100)%60)+','+pad(h%100)
+}
+function showFileHead(t,tail=false){
+function place(el,a,b){
+el.hidden=t<a||t>b
+el.style.left=Math.max(0,Math.min(100,100*(t-a)/(b-a)))+'%'
+}
+place(fullHead,0,sourceAudio.duration);place(zoomHead,zoomStart,zoomEnd)
+filePosition.textContent=fileTime(t)+' / '+fileTime(sourceAudio.duration)+(tail?' · Eko':'')
+}
+function stopFollowing(){
+cancelAnimationFrame(headFrame);following=null
+}
+function followAudio(node,when,length){
+let from=startAt,to=endAt,speed=deepVoice.checked?.8:1
+following=node
+function tick(){
+if(following!==node)return
+let elapsed=Math.max(0,listenCtx.currentTime-when)
+if(node.loop)elapsed%=length
+let t=from+elapsed*speed
+showFileHead(Math.min(to,t),t>to+.001)
+headFrame=requestAnimationFrame(tick)
+}
+node.onended=()=>{
+if(following!==node)return
+stopFollowing();preview=null;showFileHead(to)
+}
+tick()
+}
 function mark(a,b,recenter=true){
+if(following)hush()
 let dur=sourceAudio.duration;startAt=Math.max(0,Math.min(dur-.01,a));endAt=Math.min(dur,Math.max(startAt+.01,b))
 if(recenter){zoomStart=Math.max(0,startAt-.4);zoomEnd=Math.min(dur,Math.max(startAt+2.6,endAt+.4))}
 fromSec.value=startAt.toFixed(3);toSec.value=endAt.toFixed(3);durationText.textContent=(endAt-startAt).toFixed(3)+' s'
-wave(overview,0,dur);wave(detail,zoomStart,zoomEnd)}
-function jump(t){let l=endAt-startAt;if(snap.checked){let hit=beatAt.find(x=>x>=t-.09&&x<t+.12);if(hit!==undefined)t=hit}mark(t,t+l)}
+wave(overview,0,dur);wave(detail,zoomStart,zoomEnd);showFileHead(startAt)}
+function jump(t){let resume=!!following;let l=endAt-startAt;if(snap.checked){let hit=beatAt.find(x=>x>=t-.09&&x<t+.12);if(hit!==undefined)t=hit}mark(t,t+l);if(resume)listen()}
 overview.onpointerdown=e=>jump(e.offsetX/overview.clientWidth*sourceAudio.duration)
 let anchor
 function point(e){return zoomStart+e.offsetX/detail.clientWidth*(zoomEnd-zoomStart)}
 detail.onpointerdown=e=>{anchor=point(e);detail.setPointerCapture(e.pointerId)}
 detail.onpointermove=e=>{if(detail.hasPointerCapture(e.pointerId)){let t=point(e);mark(Math.min(t,anchor),Math.max(t,anchor),false)}}
 detail.onpointerup=e=>{if(Math.abs(point(e)-anchor)<.01)jump(anchor)}
-function hush(){webPlayer.pause();stopSound();if(audition){audition.stop();audition=null}if(preview){preview.stop();preview=null}}
+function hush(){stopFollowing();webPlayer.pause();stopSound();if(audition){audition.stop();audition=null}if(preview){preview.stop();preview=null}}
 const voiceTools=[speechFocus,normalVoice,robotVoice,deepVoice,voiceEcho]
 function clearVoice(){hush();voiceTools.forEach(c=>c.checked=false)}
 voiceTools.forEach(c=>c.onchange=hush)
@@ -446,7 +485,9 @@ hush();let part=selectedAudio();if(!part)return
 listenCtx??=new AudioContext();await listenCtx.resume()
 preview=listenCtx.createBufferSource();preview.buffer=part.buf;preview.loop=repeatClip.checked;preview.loopStart=part.a/44100;preview.loopEnd=part.b/44100
 let gain=listenCtx.createGain();gain.gain.value=.65;preview.connect(gain).connect(listenCtx.destination)
-if(preview.loop)preview.start(0,preview.loopStart);else preview.start(0,preview.loopStart,(part.b-part.a)/44100)
+let when=listenCtx.currentTime,length=(part.b-part.a)/44100
+if(preview.loop)preview.start(when,preview.loopStart);else preview.start(when,preview.loopStart,length)
+followAudio(preview,when,length)
 }
 function busyInput(on){audioPick.disabled=filmPick.disabled=micButton.disabled=goAI.disabled=on}
 async function loadMedia(file,name,voice){
